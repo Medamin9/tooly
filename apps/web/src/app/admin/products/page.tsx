@@ -13,9 +13,12 @@ import {
   RefreshCw,
   ExternalLink,
   SlidersHorizontal,
+  Gamepad2,
+  Layers,
 } from 'lucide-react';
 import {
   AdminProductItem,
+  AdminProductType,
   fetchAdminCategories,
   fetchAdminProducts,
   updateAdminProduct,
@@ -34,6 +37,7 @@ export default function AdminProductsPage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'ALL' | AdminProductType>('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,7 +54,7 @@ export default function AdminProductsPage() {
     setLoading(true);
     setError(null);
     Promise.all([
-      fetchAdminProducts(1, 50, search),
+      fetchAdminProducts(1, 50, search, typeFilter === 'ALL' ? undefined : typeFilter),
       fetchAdminCategories().catch(() => []),
     ])
       .then(([res, cats]) => {
@@ -67,7 +71,7 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     loadProducts();
-  }, [search]);
+  }, [search, typeFilter]);
 
   const handleTogglePublish = async (product: AdminProductItem) => {
     try {
@@ -138,19 +142,50 @@ export default function AdminProductsPage() {
       </div>
 
       {/* Filter and Search */}
-      <div className="bg-surface p-4 rounded-card border border-line flex items-center justify-between gap-4">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-muted absolute start-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="بحث بالاسم أو الرمز أو المزود (Claude, Canva)..."
-            className="w-full ps-10 pe-4 py-2 bg-paper text-ink text-xs sm:text-sm rounded-control border border-line focus:outline-none focus:border-tooly-red"
-          />
+      <div className="bg-surface p-4 rounded-card border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3 flex-1">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="w-4 h-4 text-muted absolute start-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="بحث بالاسم أو الرمز أو اللعبة (Claude, Free Fire, PUBG)..."
+              className="w-full ps-10 pe-4 py-2 bg-paper text-ink text-xs sm:text-sm rounded-control border border-line focus:outline-none focus:border-tooly-red"
+            />
+          </div>
+
+          <div className="inline-flex rounded-control border border-line bg-paper p-0.5 text-xs font-bold">
+            {[
+              { key: 'ALL' as const, label: 'الكل' },
+              { key: 'SUBSCRIPTION' as const, label: 'الاشتراكات الرقمية', icon: Layers },
+              { key: 'GAME_TOPUP' as const, label: 'شحن الألعاب والجواهر', icon: Gamepad2 },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = typeFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setTypeFilter(tab.key)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control transition-colors ${
+                    active
+                      ? tab.key === 'GAME_TOPUP'
+                        ? 'bg-tooly-red text-surface'
+                        : 'bg-ink text-surface'
+                      : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {Icon && <Icon className="w-3.5 h-3.5" />}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="text-xs text-muted font-semibold">
-          إجمالي المنتجات: <strong className="text-ink">{total}</strong>
+
+        <div className="text-xs text-muted font-semibold shrink-0">
+          إجمالي العناصر: <strong className="text-ink">{total}</strong>
         </div>
       </div>
 
@@ -213,11 +248,23 @@ export default function AdminProductsPage() {
                             <div className="text-[11px] font-mono text-muted">
                               {product.slug}
                             </div>
-                            {product.isDemo && (
-                              <Badge variant="demo" size="sm" className="mt-1">
-                                Demo
-                              </Badge>
-                            )}
+                            <div className="flex flex-wrap items-center gap-1 mt-1">
+                              {product.productType === 'GAME_TOPUP' ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-tooly-soft-red text-tooly-red border border-tooly-red/25">
+                                  <Gamepad2 className="w-3 h-3" />
+                                  <span>شحن ألعاب{product.requiresPlayerId ? ' • ID' : ''}</span>
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-paper text-muted border border-line">
+                                  <span>اشتراك</span>
+                                </span>
+                              )}
+                              {product.isDemo && (
+                                <Badge variant="demo" size="sm">
+                                  Demo
+                                </Badge>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </td>

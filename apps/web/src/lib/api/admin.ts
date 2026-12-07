@@ -26,14 +26,20 @@ export interface AdminProductVariant {
   restrictions: AdminLocalizedList;
 }
 
+export type AdminProductType = 'SUBSCRIPTION' | 'GAME_TOPUP';
+
 export interface AdminProductItem {
   id: string;
   slug: string;
+  productType?: AdminProductType;
   categoryId: string;
   categorySlug: string;
   category?: { id: string; slug: string };
   provider: string;
   deliveryMethod: string;
+  requiresPlayerId?: boolean;
+  playerIdLabel?: AdminLocalizedText;
+  playerIdPlaceholder?: string | null;
   isPublished: boolean;
   isDemo: boolean;
   sortOrder: number;
@@ -46,9 +52,13 @@ export interface AdminProductItem {
 
 export interface UpdateAdminProductPayload {
   slug?: string;
+  productType?: AdminProductType;
   categorySlug?: string;
   provider?: string;
   deliveryMethod?: string;
+  requiresPlayerId?: boolean;
+  playerIdLabel?: Partial<AdminLocalizedText> | null;
+  playerIdPlaceholder?: string | null;
   isPublished?: boolean;
   isDemo?: boolean;
   sortOrder?: number;
@@ -119,9 +129,15 @@ export async function fetchAdminOverview() {
   return res.json();
 }
 
-export async function fetchAdminProducts(page = 1, limit = 20, search = '') {
+export async function fetchAdminProducts(
+  page = 1,
+  limit = 20,
+  search = '',
+  productType?: AdminProductType,
+) {
   const query = new URLSearchParams({ page: page.toString(), limit: limit.toString() });
   if (search) query.set('search', search);
+  if (productType) query.set('productType', productType);
 
   const res = await fetch(`${API_BASE}/admin/products?${query.toString()}`, {
     headers: authHeaders(),

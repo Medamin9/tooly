@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="ucBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181B"/>
+      <stop offset="100%" stop-color="#292211"/>
+    </linearGradient>
+    <linearGradient id="ucCoin" x1="26" y1="24" x2="94" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#ucBg)"/>
+  <rect x="3" y="3" width="114" height="114" rx="25" stroke="#F59E0B" stroke-opacity="0.45" stroke-width="2"/>
+  <polygon points="60,22 90,39 90,75 60,92 30,75 30,39" fill="url(#ucCoin)"/>
+  <polygon points="60,29 83,43 83,71 60,85 37,71 37,43" stroke="#18181B" stroke-opacity="0.35" stroke-width="2.5" fill="none"/>
+  <text x="60" y="64" text-anchor="middle" fill="#18181B" font-family="system-ui, sans-serif" font-weight="900" font-size="22" letter-spacing="0.5">UC</text>
+  <text x="60" y="110" text-anchor="middle" fill="#FDE68A" font-family="system-ui, sans-serif" font-weight="800" font-size="11" letter-spacing="1.5">PUBG UC</text>
+</svg>

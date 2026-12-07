@@ -38,6 +38,15 @@ const CuratedCardCylinder = dynamic(
   }
 );
 
+const GameDiamondShowcase = dynamic(
+  () => import('@/components/motion/GameDiamondShowcase').then((m) => m.GameDiamondShowcase),
+  {
+    loading: () => (
+      <div className="w-full h-[460px] rounded-card bg-surface/30 animate-pulse border border-line/40" />
+    ),
+  }
+);
+
 const TrustInteractiveGrid = dynamic(
   () => import('@/components/motion/TrustInteractiveGrid').then((m) => m.TrustInteractiveGrid),
   {
@@ -71,11 +80,15 @@ export default async function LocalizedHomePage({
   }
   const typedLocale = locale as Locale;
   const dict = dictionaries[typedLocale];
-  const [rawCatalog, rawCategories] = await Promise.all([
-    fetchCatalogProducts({ locale: typedLocale, limit: 12 }),
+  const [rawCatalog, rawGameCatalog, rawCategories] = await Promise.all([
+    fetchCatalogProducts({ locale: typedLocale, productType: 'SUBSCRIPTION', limit: 20 }),
+    fetchCatalogProducts({ locale: typedLocale, productType: 'GAME_TOPUP', limit: 12 }),
     fetchCategories(typedLocale),
   ]);
   const mappedPlans = rawCatalog.items.map((item) =>
+    mapApiProductToStorefrontPlan(item, typedLocale),
+  );
+  const gamePlans = rawGameCatalog.items.map((item) =>
     mapApiProductToStorefrontPlan(item, typedLocale),
   );
   const preferredFeaturedSlugs = new Set([
@@ -345,6 +358,21 @@ export default async function LocalizedHomePage({
             dict={dict.curated}
           />
         </section>
+
+        {/* 3.5 GAME TOP-UP & DIAMOND RECHARGE SHOWCASE */}
+        {gamePlans.length > 0 && (
+          <section
+            id="game-recharge"
+            className="max-w-container mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24"
+          >
+            <GameDiamondShowcase
+              games={gamePlans}
+              locale={typedLocale}
+              dict={dict.gameRechargeSection}
+              currencyLabel={dict.common.currency}
+            />
+          </section>
+        )}
 
         {/* 4. HOW IT WORKS */}
         <section id="how-it-works" className="border-y border-line py-16 sm:py-24 scroll-mt-20">

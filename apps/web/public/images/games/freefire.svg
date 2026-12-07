@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="ffBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A120E"/>
+      <stop offset="100%" stop-color="#2E160A"/>
+    </linearGradient>
+    <linearGradient id="ffGem" x1="25" y1="20" x2="95" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="50%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#F52F3D"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#ffBg)"/>
+  <rect x="3" y="3" width="114" height="114" rx="25" stroke="url(#ffGem)" stroke-opacity="0.45" stroke-width="2"/>
+  <polygon points="60,22 92,46 60,96 28,46" fill="url(#ffGem)"/>
+  <polygon points="60,22 76,46 60,96 44,46" fill="#FDE68A" fill-opacity="0.38"/>
+  <polygon points="28,46 92,46 60,36" fill="#FFFFFF" fill-opacity="0.32"/>
+  <text x="60" y="110" text-anchor="middle" fill="#FED7AA" font-family="system-ui, sans-serif" font-weight="800" font-size="11" letter-spacing="1.5">FREE FIRE</text>
+</svg>

@@ -12,6 +12,12 @@ export const PRODUCT_FALLBACK_LOGOS: Record<string, string> = {
   'claude-pro': '/images/logos/claude.webp',
   'canva-pro': '/images/logos/canva.webp',
   'capcut-pro': '/images/logos/capcut.webp',
+  'free-fire-diamonds': '/images/games/freefire.svg',
+  'mobile-legends-diamonds': '/images/games/mlbb.svg',
+  'pubg-mobile-uc': '/images/games/pubg.svg',
+  'valorant-points-vp': '/images/games/valorant.svg',
+  'efootball-coins': '/images/games/efootball.svg',
+  'roblox-robux': '/images/games/roblox.svg',
 };
 
 export const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB

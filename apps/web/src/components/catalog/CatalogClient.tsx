@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Search, Filter, ArrowLeft, X } from 'lucide-react';
-import { Locale } from '@tooly/contracts';
+import { Search, Filter, ArrowLeft, X, Gamepad2, Layers, Sparkles } from 'lucide-react';
+import { Locale, ProductType } from '@tooly/contracts';
 import { dictionaries } from '@/lib/i18n/dictionaries';
 import type { ApiCatalogOption, ApiCategory } from '@/lib/api/catalog';
 import type { StorefrontPlan } from '@/lib/catalog/mappers';
@@ -26,14 +26,56 @@ export function CatalogClient({
   const dict = dictionaries[locale];
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
+  const urlTab = searchParams.get('tab');
+  const initialTab: ProductType =
+    urlTab === 'games' ||
+    urlTab === 'GAME_TOPUP' ||
+    initialCategory === 'gaming'
+      ? 'GAME_TOPUP'
+      : 'SUBSCRIPTION';
 
+  const [activeTab, setActiveTab] = useState<ProductType>(initialTab);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    initialTab === 'GAME_TOPUP' && initialCategory === 'gaming'
+      ? 'all'
+      : initialCategory,
+  );
   const [selectedDuration, setSelectedDuration] = useState<string>('all');
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    const catParam = searchParams.get('category') || 'all';
+    if (tabParam === 'games' || tabParam === 'GAME_TOPUP' || catParam === 'gaming') {
+      setActiveTab('GAME_TOPUP');
+      setSelectedCategory('all');
+      setSelectedDuration('all');
+    } else if (tabParam === 'subscriptions' || tabParam === 'SUBSCRIPTION') {
+      setActiveTab('SUBSCRIPTION');
+      setSelectedCategory(catParam === 'gaming' ? 'all' : catParam);
+    }
+  }, [searchParams]);
+
+  const subscriptionCount = useMemo(
+    () => plans.filter((p) => (p.productType || 'SUBSCRIPTION') === 'SUBSCRIPTION').length,
+    [plans],
+  );
+  const gameTopupCount = useMemo(
+    () => plans.filter((p) => p.productType === 'GAME_TOPUP').length,
+    [plans],
+  );
+
+  const tabPlans = useMemo(
+    () =>
+      plans.filter(
+        (plan) => (plan.productType || 'SUBSCRIPTION') === activeTab,
+      ),
+    [plans, activeTab],
+  );
 
   const filteredPlans = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return plans.filter((plan) => {
+    return tabPlans.filter((plan) => {
       const matchesSearch =
         query === '' ||
         plan.name.toLowerCase().includes(query) ||
@@ -41,7 +83,9 @@ export function CatalogClient({
         plan.tagline[locale].toLowerCase().includes(query);
 
       const matchesCategory =
-        selectedCategory === 'all' || plan.category === selectedCategory;
+        activeTab === 'GAME_TOPUP' ||
+        selectedCategory === 'all' ||
+        plan.category === selectedCategory;
 
       const matchesDuration =
         selectedDuration === 'all' ||
@@ -50,34 +94,68 @@ export function CatalogClient({
 
       return matchesSearch && matchesCategory && matchesDuration;
     });
-  }, [plans, searchQuery, selectedCategory, selectedDuration, locale]);
+  }, [tabPlans, activeTab, searchQuery, selectedCategory, selectedDuration, locale]);
 
   const categoryOptions = useMemo(() => {
-    const mapped = apiCategories.map((cat) => ({
+    const filteredCats = apiCategories.filter((cat) =>
+      activeTab === 'GAME_TOPUP' ? cat.slug === 'gaming' : cat.slug !== 'gaming',
+    );
+    const mapped = filteredCats.map((cat) => ({
       key: cat.slug,
       label: cat.name || cat.slug,
     }));
     return [{ key: 'all', label: dict.common.allCategories }, ...mapped];
-  }, [apiCategories, dict.common.allCategories]);
+  }, [apiCategories, activeTab, dict.common.allCategories]);
 
   const durations = useMemo(() => {
+    const usedDurationCodes = new Set<string>();
+    tabPlans.forEach((p) => {
+      usedDurationCodes.add(p.duration);
+      p.variants.forEach((v) => {
+        if (v.isAvailable) usedDurationCodes.add(v.duration);
+      });
+    });
+
+    const filteredApiDurations = apiDurations.filter((opt) =>
+      usedDurationCodes.size > 0 ? usedDurationCodes.has(opt.code) : true,
+    );
+
     const mapped =
-      apiDurations.length > 0
-        ? apiDurations.map((opt) => ({
+      filteredApiDurations.length > 0
+        ? filteredApiDurations.map((opt) => ({
             key: opt.code,
             label: opt.labels?.[locale] || opt.label || opt.code,
           }))
-        : [
-            { key: '1_month', label: dict.catalogPage.oneMonth },
-            { key: '3_months', label: dict.catalogPage.threeMonths },
-            {
-              key: '6_months',
-              label: locale === 'ar' ? '6 أشهر' : locale === 'fr' ? '6 mois' : '6 months',
-            },
-            { key: '1_year', label: dict.catalogPage.oneYear },
-          ];
-    return [{ key: 'all', label: dict.catalogPage.allDurations }, ...mapped];
-  }, [apiDurations, dict.catalogPage, locale]);
+        : activeTab === 'GAME_TOPUP'
+          ? Array.from(usedDurationCodes).map((code) => ({
+              key: code,
+              label:
+                tabPlans
+                  .flatMap((p) => p.variants)
+                  .find((v) => v.duration === code)?.durationLabel[locale] || code,
+            }))
+          : [
+              { key: '1_month', label: dict.catalogPage.oneMonth },
+              { key: '3_months', label: dict.catalogPage.threeMonths },
+              {
+                key: '6_months',
+                label: locale === 'ar' ? '6 أشهر' : locale === 'fr' ? '6 mois' : '6 months',
+              },
+              { key: '1_year', label: dict.catalogPage.oneYear },
+            ];
+    const allLabel =
+      activeTab === 'GAME_TOPUP'
+        ? dict.catalogPage.allPacks
+        : dict.catalogPage.allDurations;
+    return [{ key: 'all', label: allLabel }, ...mapped];
+  }, [apiDurations, tabPlans, activeTab, dict.catalogPage, locale]);
+
+  const handleSwitchTab = (nextTab: ProductType) => {
+    setActiveTab(nextTab);
+    setSelectedCategory('all');
+    setSelectedDuration('all');
+    setSearchQuery('');
+  };
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -118,17 +196,122 @@ export function CatalogClient({
         </div>
       </div>
 
+      {/* Primary Mode Tabs: Digital Subscriptions vs. Game Top-Up & Diamonds */}
+      <div
+        role="tablist"
+        aria-label={dict.catalogPage.title}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 p-1.5 bg-surface rounded-card border border-line shadow-2xs"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'SUBSCRIPTION'}
+          onClick={() => handleSwitchTab('SUBSCRIPTION')}
+          className={`flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-control text-start transition-all duration-200 ${
+            activeTab === 'SUBSCRIPTION'
+              ? 'bg-ink text-surface shadow-sm'
+              : 'bg-paper/60 text-ink hover:bg-paper border border-transparent hover:border-line'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className={`w-10 h-10 rounded-control flex items-center justify-center shrink-0 ${
+                activeTab === 'SUBSCRIPTION'
+                  ? 'bg-surface/15 text-surface'
+                  : 'bg-tooly-soft-red text-tooly-red'
+              }`}
+            >
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm sm:text-base font-extrabold truncate">
+                {dict.catalogPage.tabSubscriptions}
+              </div>
+              <div
+                className={`text-[11px] truncate ${
+                  activeTab === 'SUBSCRIPTION' ? 'text-surface/75' : 'text-muted'
+                }`}
+              >
+                {dict.catalogPage.tabSubscriptionsSub}
+              </div>
+            </div>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-full text-xs font-mono font-extrabold shrink-0 ${
+              activeTab === 'SUBSCRIPTION'
+                ? 'bg-surface text-ink'
+                : 'bg-surface text-muted border border-line'
+            }`}
+          >
+            {subscriptionCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'GAME_TOPUP'}
+          onClick={() => handleSwitchTab('GAME_TOPUP')}
+          className={`flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-control text-start transition-all duration-200 ${
+            activeTab === 'GAME_TOPUP'
+              ? 'bg-tooly-red text-surface shadow-sm'
+              : 'bg-paper/60 text-ink hover:bg-paper border border-transparent hover:border-line'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className={`w-10 h-10 rounded-control flex items-center justify-center shrink-0 ${
+                activeTab === 'GAME_TOPUP'
+                  ? 'bg-surface/20 text-surface'
+                  : 'bg-tooly-soft-red text-tooly-red'
+              }`}
+            >
+              <Gamepad2 className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm sm:text-base font-extrabold truncate">
+                {dict.catalogPage.tabGameTopups}
+              </div>
+              <div
+                className={`text-[11px] truncate ${
+                  activeTab === 'GAME_TOPUP' ? 'text-surface/85' : 'text-muted'
+                }`}
+              >
+                {dict.catalogPage.tabGameTopupsSub}
+              </div>
+            </div>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-full text-xs font-mono font-extrabold shrink-0 ${
+              activeTab === 'GAME_TOPUP'
+                ? 'bg-surface text-tooly-red'
+                : 'bg-tooly-soft-red text-tooly-red border border-tooly-red/20'
+            }`}
+          >
+            {gameTopupCount}
+          </span>
+        </button>
+      </div>
+
       {/* Filter and Search Bar */}
       <div className="bg-surface p-4 sm:p-6 rounded-card border border-line mb-8 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
           {/* Search Input */}
-          <div className="md:col-span-6 relative">
+          <div className={`${activeTab === 'GAME_TOPUP' ? 'md:col-span-8' : 'md:col-span-6'} relative`}>
             <Search className="w-4 h-4 text-muted absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={dict.common.searchPlaceholder}
+              placeholder={
+                activeTab === 'GAME_TOPUP'
+                  ? locale === 'ar'
+                    ? 'ابحث عن لعبة أو بطاقة شحن (Free Fire, PUBG, Valorant, MLBB)...'
+                    : locale === 'fr'
+                      ? 'Rechercher un jeu (Free Fire, PUBG, Valorant, MLBB)...'
+                      : 'Search for a game (Free Fire, PUBG, Valorant, MLBB)...'
+                  : dict.common.searchPlaceholder
+              }
               className="w-full ps-10 pe-4 py-2.5 bg-paper text-ink text-sm rounded-control border border-line focus:outline-none focus:border-tooly-red focus:ring-1 focus:ring-tooly-red transition-colors text-start"
             />
             {searchQuery && (
@@ -142,23 +325,25 @@ export function CatalogClient({
             )}
           </div>
 
-          {/* Category Dropdown */}
-          <div className="md:col-span-3">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-paper text-ink text-sm rounded-control border border-line focus:outline-none focus:border-tooly-red transition-colors text-start"
-            >
-              {categoryOptions.map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Category Dropdown (Subscriptions tab) */}
+          {activeTab === 'SUBSCRIPTION' && (
+            <div className="md:col-span-3">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-paper text-ink text-sm rounded-control border border-line focus:outline-none focus:border-tooly-red transition-colors text-start"
+              >
+                {categoryOptions.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-          {/* Duration Dropdown */}
-          <div className="md:col-span-3">
+          {/* Duration / Pack Denomination Dropdown */}
+          <div className={activeTab === 'GAME_TOPUP' ? 'md:col-span-4' : 'md:col-span-3'}>
             <select
               value={selectedDuration}
               onChange={(e) => setSelectedDuration(e.target.value)}
@@ -173,27 +358,68 @@ export function CatalogClient({
           </div>
         </div>
 
-        {/* Category Pills for quick access */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-          <span className="text-muted font-medium shrink-0 flex items-center gap-1">
-            <Filter className="w-3.5 h-3.5" />
-            <span>{dict.catalogPage.quickFilter}</span>
-          </span>
-          {categoryOptions.map((cat) => (
+        {/* Quick Filter Pills: Categories for Subscriptions, Popular Games for Game Top-Up */}
+        {activeTab === 'SUBSCRIPTION' ? (
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+            <span className="text-muted font-medium shrink-0 flex items-center gap-1">
+              <Filter className="w-3.5 h-3.5" />
+              <span>{dict.catalogPage.quickFilter}</span>
+            </span>
+            {categoryOptions.map((cat) => (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => setSelectedCategory(cat.key)}
+                className={`px-3 py-1 rounded-full border transition-colors shrink-0 ${
+                  selectedCategory === cat.key
+                    ? 'bg-ink text-surface border-ink font-semibold'
+                    : 'bg-paper text-muted border-line hover:text-ink'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+            <span className="text-muted font-medium shrink-0 flex items-center gap-1">
+              <Gamepad2 className="w-3.5 h-3.5 text-tooly-red" />
+              <span>{dict.catalogPage.quickFilter}</span>
+            </span>
             <button
-              key={cat.key}
               type="button"
-              onClick={() => setSelectedCategory(cat.key)}
+              onClick={() => setSearchQuery('')}
               className={`px-3 py-1 rounded-full border transition-colors shrink-0 ${
-                selectedCategory === cat.key
-                  ? 'bg-ink text-surface border-ink font-semibold'
+                searchQuery === ''
+                  ? 'bg-tooly-red text-surface border-tooly-red font-semibold'
                   : 'bg-paper text-muted border-line hover:text-ink'
               }`}
             >
-              {cat.label}
+              {locale === 'ar' ? 'كل الألعاب' : locale === 'fr' ? 'Tous les jeux' : 'All Games'}
             </button>
-          ))}
-        </div>
+            {tabPlans.map((game) => (
+              <button
+                key={game.slug}
+                type="button"
+                onClick={() =>
+                  setSearchQuery((prev) =>
+                    prev.toLowerCase() === game.provider.toLowerCase() ||
+                    prev.toLowerCase() === game.name.toLowerCase()
+                      ? ''
+                      : game.name,
+                  )
+                }
+                className={`px-3 py-1 rounded-full border transition-colors shrink-0 ${
+                  searchQuery.toLowerCase() === game.name.toLowerCase()
+                    ? 'bg-ink text-surface border-ink font-semibold'
+                    : 'bg-paper text-muted border-line hover:text-ink'
+                }`}
+              >
+                {game.name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Results Header */}
@@ -201,7 +427,9 @@ export function CatalogClient({
         <span>
           {dict.catalogPage.showing}{' '}
           <strong className="text-ink">{filteredPlans.length}</strong>{' '}
-          {dict.catalogPage.foundCount}
+          {activeTab === 'GAME_TOPUP'
+            ? dict.catalogPage.gameFoundCount
+            : dict.catalogPage.foundCount}
         </span>
         {(searchQuery || selectedCategory !== 'all' || selectedDuration !== 'all') && (
           <button

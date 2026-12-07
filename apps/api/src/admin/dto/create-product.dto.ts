@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   Matches,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -17,6 +18,23 @@ import {
   IsLocalizedStringList,
   LocalizedStringList,
 } from '../../common/localized-json.util';
+
+export class PlayerIdLocalizedFieldDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  ar?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  fr?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  en?: string;
+}
 
 export class LocalizedFieldDto {
   @ApiProperty({ example: 'Claude 3.5 Pro' })
@@ -94,6 +112,14 @@ export class CreateProductDto {
   @IsNotEmpty()
   categorySlug!: string;
 
+  @ApiPropertyOptional({
+    enum: ['SUBSCRIPTION', 'GAME_TOPUP'],
+    default: 'SUBSCRIPTION',
+  })
+  @IsEnum(['SUBSCRIPTION', 'GAME_TOPUP'])
+  @IsOptional()
+  productType?: 'SUBSCRIPTION' | 'GAME_TOPUP' = 'SUBSCRIPTION';
+
   @ApiProperty({ example: 'Anthropic' })
   @IsString()
   @IsNotEmpty()
@@ -107,6 +133,27 @@ export class CreateProductDto {
   })
   @IsOptional()
   deliveryMethod?: string = 'OFFLINE_TRANSFER';
+
+  @ApiPropertyOptional({ default: false })
+  @IsBoolean()
+  @IsOptional()
+  requiresPlayerId?: boolean = false;
+
+  @ApiPropertyOptional({
+    description: 'Localized Player ID input label for game top-ups',
+    type: () => PlayerIdLocalizedFieldDto,
+    nullable: true,
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PlayerIdLocalizedFieldDto)
+  playerIdLabel?: PlayerIdLocalizedFieldDto | null;
+
+  @ApiPropertyOptional({ example: '1984726510', nullable: true })
+  @IsString()
+  @MaxLength(120)
+  @IsOptional()
+  playerIdPlaceholder?: string | null;
 
   @ApiProperty({ default: true })
   @IsBoolean()

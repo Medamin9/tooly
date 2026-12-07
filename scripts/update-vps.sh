@@ -29,8 +29,11 @@ npx prisma generate --schema=apps/api/prisma/schema.prisma
 npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma
 
 if [[ "${1:-}" == "--seed" || "${SEED_DB:-false}" == "true" ]]; then
-    echo ">>> Seeding updated catalog products (Arabic, French, English)..."
+    echo ">>> Seeding full catalog products (Arabic, French, English)..."
     npm run seed || true
+elif [[ "${1:-}" == "--seed-games" || "${SEED_GAMES:-false}" == "true" ]]; then
+    echo ">>> Upserting Game Top-Up & Diamond Recharge catalog (non-destructive)..."
+    npm run seed:games || true
 fi
 
 echo ">>> 5/5 Building production packages & applications..."

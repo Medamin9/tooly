@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { CatalogOptionKind, Prisma } from '@prisma/client';
+import { CatalogOptionKind, Prisma, ProductType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -16,6 +16,7 @@ import {
 import {
   CATALOG_LOCALES,
   normalizeLocalizedList,
+  normalizeLocalizedText,
 } from '../common/localized-json.util';
 
 @Injectable()
@@ -192,6 +193,14 @@ export class AdminService {
 
       return {
         ...p,
+        productType: (p.productType as string) || 'SUBSCRIPTION',
+        requiresPlayerId: Boolean(p.requiresPlayerId),
+        playerIdLabel: normalizeLocalizedText(p.playerIdLabel) || {
+          ar: '',
+          fr: '',
+          en: '',
+        },
+        playerIdPlaceholder: (p.playerIdPlaceholder as string) || '',
         categorySlug: p.category?.slug || '',
         name: {
           ar: loc.ar.name,
@@ -213,9 +222,18 @@ export class AdminService {
     });
   }
 
-  async getProducts(page = 1, limit = 20, search?: string) {
+  async getProducts(
+    page = 1,
+    limit = 20,
+    search?: string,
+    productType?: 'SUBSCRIPTION' | 'GAME_TOPUP',
+  ) {
     const skip = (page - 1) * limit;
     const where: Prisma.ProductWhereInput = {};
+
+    if (productType === 'SUBSCRIPTION' || productType === 'GAME_TOPUP') {
+      where.productType = productType as ProductType;
+    }
 
     if (search && search.trim() !== '') {
       const q = search.trim();
@@ -285,12 +303,24 @@ export class AdminService {
 
     // Execute in Prisma transaction
     const createdId = await this.prisma.$transaction(async (tx) => {
+      const normalizedPlayerLabel = normalizeLocalizedText(dto.playerIdLabel);
       const product = await tx.product.create({
         data: {
           slug: normalizedSlug,
           categoryId: category.id,
+          productType:
+            dto.productType === 'GAME_TOPUP'
+              ? ProductType.GAME_TOPUP
+              : ProductType.SUBSCRIPTION,
           provider: dto.provider.trim(),
           deliveryMethod: dto.deliveryMethod?.trim() || 'OFFLINE_TRANSFER',
+          requiresPlayerId: Boolean(dto.requiresPlayerId),
+          playerIdLabel: normalizedPlayerLabel
+            ? (normalizedPlayerLabel as unknown as Prisma.InputJsonValue)
+            : Prisma.JsonNull,
+          playerIdPlaceholder: dto.playerIdPlaceholder
+            ? dto.playerIdPlaceholder.trim()
+            : null,
           isPublished: dto.isPublished ?? true,
           isDemo: dto.isDemo ?? false,
           sortOrder: dto.sortOrder ?? 0,
@@ -405,13 +435,39 @@ export class AdminService {
     }
 
     await this.prisma.$transaction(async (tx) => {
+      const nextPlayerLabel =
+        dto.playerIdLabel !== undefined
+          ? normalizeLocalizedText(dto.playerIdLabel)
+          : undefined;
+
       await tx.product.update({
         where: { id },
         data: {
           slug: nextSlug,
           categoryId: targetCategoryId,
+          productType:
+            dto.productType !== undefined
+              ? (dto.productType as ProductType)
+              : existing.productType,
           provider: dto.provider !== undefined ? dto.provider.trim() : existing.provider,
           deliveryMethod: dto.deliveryMethod ?? existing.deliveryMethod,
+          requiresPlayerId:
+            dto.requiresPlayerId !== undefined
+              ? dto.requiresPlayerId
+              : existing.requiresPlayerId,
+          ...(nextPlayerLabel !== undefined
+            ? {
+                playerIdLabel: nextPlayerLabel
+                  ? (nextPlayerLabel as unknown as Prisma.InputJsonValue)
+                  : Prisma.JsonNull,
+              }
+            : {}),
+          playerIdPlaceholder:
+            dto.playerIdPlaceholder !== undefined
+              ? dto.playerIdPlaceholder
+                ? dto.playerIdPlaceholder.trim()
+                : null
+              : existing.playerIdPlaceholder,
           isPublished: dto.isPublished !== undefined ? dto.isPublished : existing.isPublished,
           isDemo: dto.isDemo !== undefined ? dto.isDemo : existing.isDemo,
           sortOrder: dto.sortOrder !== undefined ? dto.sortOrder : existing.sortOrder,

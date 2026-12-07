@@ -54,6 +54,15 @@ export const DEFAULT_DELIVERY_OPTIONS: Array<{
       en: 'Instant activation voucher code delivered by email',
     },
   },
+  {
+    code: 'DIRECT_PLAYER_ID',
+    sortOrder: 6,
+    label: {
+      ar: 'شحن مباشر وفوري عبر معرف اللاعب (Player ID)',
+      fr: 'Recharge directe instantanée via ID Joueur',
+      en: 'Instant Direct Top-Up via Player ID',
+    },
+  },
 ];
 
 export const DEFAULT_DURATION_OPTIONS: Array<{

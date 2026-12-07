@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Menu, ShieldCheck, PackageCheck } from 'lucide-react';
+import { Menu, ShieldCheck, PackageCheck, Gamepad2 } from 'lucide-react';
 import { Locale } from '@tooly/contracts';
 import { dictionaries } from '@/lib/i18n/dictionaries';
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -52,12 +52,19 @@ export function Header({ locale }: { locale: Locale }) {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-5 text-sm font-semibold text-ink">
+            <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-ink">
               <Link
                 href={`/${locale}/catalog`}
                 className="hover:text-tooly-red transition-colors py-1"
               >
                 {dict.nav.catalog}
+              </Link>
+              <Link
+                href={`/${locale}/catalog?tab=games`}
+                className="inline-flex items-center gap-1.5 text-ink hover:text-tooly-red transition-colors py-1"
+              >
+
+                <span>{dict.catalogPage.tabGameTopups}</span>
               </Link>
               <a
                 href={`/${locale}#categories`}
@@ -65,12 +72,7 @@ export function Header({ locale }: { locale: Locale }) {
               >
                 {dict.nav.categories}
               </a>
-              <a
-                href={`/${locale}#how-it-works`}
-                className="text-muted hover:text-ink transition-colors py-1"
-              >
-                {dict.nav.howItWorks}
-              </a>
+
               <a
                 href={`/${locale}#trust`}
                 className="text-muted hover:text-ink transition-colors py-1"
@@ -154,6 +156,14 @@ export function Header({ locale }: { locale: Locale }) {
                 className="p-2 rounded-control hover:bg-paper hover:text-tooly-red transition-colors"
               >
                 {dict.nav.catalog}
+              </Link>
+              <Link
+                href={`/${locale}/catalog?tab=games`}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="p-2 rounded-control hover:bg-paper text-ink hover:text-tooly-red flex items-center gap-2 transition-colors"
+              >
+
+                <span>{dict.catalogPage.tabGameTopups}</span>
               </Link>
               <a
                 href={`/${locale}#categories`}

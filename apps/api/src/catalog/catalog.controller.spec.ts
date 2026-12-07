@@ -10,6 +10,7 @@ describe('CatalogController', () => {
   const mockProduct = {
     id: 'prod-1',
     slug: 'claude-pro',
+    productType: 'SUBSCRIPTION' as const,
     name: 'Claude Pro',
     tagline: 'مساعد ذكي',
     description: 'تفاصيل الخطة',
@@ -17,6 +18,9 @@ describe('CatalogController', () => {
     categorySlug: 'ai',
     categoryName: 'الذكاء الاصطناعي',
     deliveryMethod: 'OFFLINE_TRANSFER',
+    requiresPlayerId: false,
+    playerIdLabel: null,
+    playerIdPlaceholder: null,
     isPublished: true,
     isDemo: true,
     variants: [
@@ -69,6 +73,16 @@ describe('CatalogController', () => {
     expect(result.items[0].variants[0].currency).toBe('TND');
     expect(result.items[0].variants[0].price).toBe(79.0);
     expect(result.items[0].isDemo).toBe(true);
+  });
+
+  it('should forward productType filter (GAME_TOPUP) to CatalogService', async () => {
+    await controller.getProducts({ locale: 'fr', productType: 'GAME_TOPUP', page: 1, limit: 12 });
+    expect(service.getProducts).toHaveBeenCalledWith({
+      locale: 'fr',
+      productType: 'GAME_TOPUP',
+      page: 1,
+      limit: 12,
+    });
   });
 
   it('should return a product by slug', async () => {

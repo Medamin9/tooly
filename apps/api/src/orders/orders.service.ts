@@ -44,6 +44,7 @@ export class OrdersService {
         unitPrice: Number(i.unitPrice),
         productTitle: i.productTitle,
         planDuration: i.planDuration,
+        playerAccount: i.playerAccount || null,
       })),
       fulfillment: order.fulfillment
         ? {
@@ -110,10 +111,22 @@ export class OrdersService {
       unitPrice: Prisma.Decimal;
       productTitle: string;
       planDuration: string;
+      playerAccount: string | null;
     }> = [];
 
     for (const itemDto of dto.items) {
       const variant = (variantMap.get(itemDto.planVariantId) || variantMap.get(itemDto.planVariantId.replace(/^plan-/, '')))!;
+      const cleanedPlayerAccount =
+        typeof itemDto.playerAccount === 'string' && itemDto.playerAccount.trim().length > 0
+          ? itemDto.playerAccount.trim()
+          : null;
+
+      if (variant.product.requiresPlayerId && !cleanedPlayerAccount) {
+        throw new BadRequestException(
+          `Player ID is required for "${variant.product.slug}".`,
+        );
+      }
+
       const unitPrice = new Prisma.Decimal(variant.price);
       itemSnapshots.push({
         planVariantId: variant.id,
@@ -121,6 +134,7 @@ export class OrdersService {
         unitPrice,
         productTitle: variant.product.slug,
         planDuration: variant.duration,
+        playerAccount: cleanedPlayerAccount,
       });
 
       totalCents += Number(unitPrice) * itemDto.quantity;
@@ -191,6 +205,7 @@ export class OrdersService {
             unitPrice: item.unitPrice,
             productTitle: item.productTitle,
             planDuration: item.planDuration,
+            playerAccount: item.playerAccount,
           },
         });
       }

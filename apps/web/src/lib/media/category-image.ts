@@ -14,6 +14,7 @@ const CATEGORY_FALLBACK_IMAGES: Record<string, string> = {
   video: '/images/categories/video.jpg',
   productivity: '/images/categories/productivity.jpg',
   developer: '/images/categories/devtools.jpg',
+  gaming: '/images/categories/video.jpg',
 };
 
 export const DEFAULT_CATEGORY_IMAGE = '/images/categories/ia.jpg';

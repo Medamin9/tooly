@@ -37,6 +37,7 @@ export interface OrderTicketData {
     id?: string;
     productTitle?: string;
     planDuration?: string;
+    playerAccount?: string | null;
     unitPrice: number;
     quantity: number;
   }>;
@@ -77,6 +78,7 @@ export function downloadOrderReceipt(order: OrderTicketData, locale: Locale) {
   const primaryItem = order.items?.[0];
   const itemTitle = primaryItem?.productTitle || 'Abonnement Digital Pro';
   const itemDuration = primaryItem?.planDuration || '1 mois';
+  const itemPlayerAccount = primaryItem?.playerAccount || '';
 
   const htmlContent = `<!DOCTYPE html>
 <html lang="${locale}" dir="${isAr ? 'rtl' : 'ltr'}">
@@ -221,9 +223,10 @@ export function downloadOrderReceipt(order: OrderTicketData, locale: Locale) {
           <div style="font-size: 11px; color: #a1a1aa; margin-top: 2px;">${order.customer.phone || order.customer.email || ''}</div>
         </div>
         <div class="data-card">
-          <div class="data-label">${isAr ? 'الاشتراك المطلوب' : 'Formule'}</div>
+          <div class="data-label">${isAr ? 'الخدمة المطلوبة' : 'Formule / Pack'}</div>
           <div class="data-val">${itemTitle}</div>
           <div style="font-size: 11px; color: #34d399; margin-top: 2px;">${itemDuration} • 100% Garantie</div>
+          ${itemPlayerAccount ? `<div style="font-size: 11px; color: #f52f3d; font-family: monospace; font-weight: 700; margin-top: 4px;" dir="ltr">Player ID: ${itemPlayerAccount}</div>` : ''}
         </div>
       </div>
 
@@ -468,10 +471,18 @@ export function OrderTicketCard({
                 <h3 className="text-base sm:text-xl font-black text-white tracking-tight truncate">
                   {itemTitle}
                 </h3>
-                <div className="flex items-center gap-2 text-xs text-white/70">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
                   <span className="bg-white/10 px-2 py-0.5 rounded text-[11px] font-medium">
                     {itemDuration}
                   </span>
+                  {primaryItem?.playerAccount && (
+                    <span
+                      dir="ltr"
+                      className="bg-tooly-red/20 text-red-200 border border-tooly-red/40 px-2 py-0.5 rounded text-[11px] font-mono font-bold"
+                    >
+                      ID: {primaryItem.playerAccount}
+                    </span>
+                  )}
                   <span>•</span>
                   <span className="text-emerald-400 text-[11px] font-semibold flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3" />

@@ -17,9 +17,12 @@ export interface PlanVariantResponseDto {
   restrictions?: string[];
 }
 
+export type ProductTypeDto = 'SUBSCRIPTION' | 'GAME_TOPUP';
+
 export interface ProductResponseDto {
   id: string;
   slug: string;
+  productType: ProductTypeDto;
   name: string;
   tagline: string | null;
   description: string | null;
@@ -28,6 +31,9 @@ export interface ProductResponseDto {
   categoryName?: string;
   deliveryMethod: string;
   deliveryMethodLabels?: LocalizedOptionLabelDto;
+  requiresPlayerId: boolean;
+  playerIdLabel?: LocalizedOptionLabelDto | null;
+  playerIdPlaceholder?: string | null;
   isPublished: boolean;
   isDemo: boolean;
   iconUrl?: string | null;

@@ -5,12 +5,13 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateOrderItemDto {
   @ApiProperty({ description: 'Plan variant ID to purchase' })
@@ -23,6 +24,15 @@ export class CreateOrderItemDto {
   @Min(1)
   @Type(() => Number)
   quantity: number = 1;
+
+  @ApiPropertyOptional({
+    example: '1984726510',
+    description: 'Player ID / Riot ID / Zone ID when ordering a GAME_TOPUP item',
+  })
+  @IsString()
+  @MaxLength(120)
+  @IsOptional()
+  playerAccount?: string;
 }
 
 export class CreateOrderDto {

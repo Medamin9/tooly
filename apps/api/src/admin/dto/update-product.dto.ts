@@ -2,11 +2,13 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
+  IsEnum,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
   Matches,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -79,6 +81,31 @@ export class UpdateProductDto {
   @IsNotEmpty()
   @IsOptional()
   categorySlug?: string;
+
+  @ApiPropertyOptional({ enum: ['SUBSCRIPTION', 'GAME_TOPUP'] })
+  @IsEnum(['SUBSCRIPTION', 'GAME_TOPUP'])
+  @IsOptional()
+  productType?: 'SUBSCRIPTION' | 'GAME_TOPUP';
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  requiresPlayerId?: boolean;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    type: () => OptionalLocalizedFieldDto,
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OptionalLocalizedFieldDto)
+  playerIdLabel?: OptionalLocalizedFieldDto | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsString()
+  @MaxLength(120)
+  @IsOptional()
+  playerIdPlaceholder?: string | null;
 
   @ApiPropertyOptional()
   @IsBoolean()

@@ -27,6 +27,7 @@ const CATEGORY_HOLO_CONFIG: Record<
   video: { preset: 'shards', foilColor: '#f97316' },
   developer: { preset: 'bursts', foilColor: '#3b82f6' },
   productivity: { preset: 'gold', foilColor: '#eab308' },
+  gaming: { preset: 'shards', foilColor: '#f52f3d' },
 };
 
 export function CopyRefButton({
@@ -96,6 +97,8 @@ export function ProductStickyPricingCard({
     foilColor: '#f52f3d',
   };
 
+  const isGameTopup =
+    storefrontPlan.productType === 'GAME_TOPUP' || plan.category === 'gaming';
   const displayPrice = activeVariant?.priceTND ?? plan.priceTND;
   const displayDuration = activeVariant?.durationLabel[locale] ?? plan.durationLabel[locale];
   const isAvailable = activeVariant?.isAvailable ?? storefrontPlan.isAvailable ?? true;
@@ -121,11 +124,17 @@ export function ProductStickyPricingCard({
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="text-xs font-bold text-muted uppercase tracking-wider">
-                {locale === 'ar'
-                  ? 'سعر الاشتراك المضمون'
-                  : locale === 'fr'
-                    ? 'Prix garanti'
-                    : 'Guaranteed Price'}
+                {isGameTopup
+                  ? locale === 'ar'
+                    ? 'سعر حزمة الشحن'
+                    : locale === 'fr'
+                      ? 'Tarif du pack'
+                      : 'Top-Up Pack Price'
+                  : locale === 'ar'
+                    ? 'سعر الاشتراك المضمون'
+                    : locale === 'fr'
+                      ? 'Prix garanti'
+                      : 'Guaranteed Price'}
               </span>
               {isAvailable ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -164,11 +173,17 @@ export function ProductStickyPricingCard({
           {variants.length > 1 && onSelectVariant && (
             <div className="space-y-2">
               <span className="block text-[11px] font-bold text-muted uppercase tracking-wider">
-                {locale === 'ar'
-                  ? 'اختر المدة المناسبة'
-                  : locale === 'fr'
-                    ? 'Choisir la durée'
-                    : 'Choose duration'}
+                {isGameTopup
+                  ? locale === 'ar'
+                    ? 'اختر فئة الجواهر / النقاط'
+                    : locale === 'fr'
+                      ? 'Choisir le pack'
+                      : 'Select Denomination'
+                  : locale === 'ar'
+                    ? 'اختر المدة المناسبة'
+                    : locale === 'fr'
+                      ? 'Choisir la durée'
+                      : 'Choose duration'}
               </span>
               <div className="grid grid-cols-1 gap-2">
                 {variants.map((variant) => {
@@ -219,7 +234,9 @@ export function ProductStickyPricingCard({
                 className="w-full inline-flex items-center justify-center font-bold rounded-control transition-all duration-200 bg-tooly-red text-surface hover:bg-tooly-red-dark text-sm px-5 py-3.5 gap-2 shadow-md hover:shadow-lg active:scale-[0.99]"
               >
                 <Send className="w-4 h-4 rtl:rotate-180" />
-                <span>{dict.common.requestPlan}</span>
+                <span>
+                  {isGameTopup ? dict.catalogPage.rechargeCta : dict.common.requestPlan}
+                </span>
               </Link>
             ) : (
               <Button variant="primary" size="md" disabled className="w-full">

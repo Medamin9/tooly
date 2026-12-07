@@ -1,9 +1,17 @@
 export interface DemoPlan {
   id: string;
   slug: string;
+  productType?: 'SUBSCRIPTION' | 'GAME_TOPUP';
   name: string;
   provider: string;
-  category: 'ai' | 'design' | 'video' | 'productivity' | 'developer';
+  category: 'ai' | 'design' | 'video' | 'productivity' | 'developer' | 'gaming';
+  requiresPlayerId?: boolean;
+  playerIdLabel?: {
+    ar: string;
+    fr: string;
+    en: string;
+  };
+  playerIdPlaceholder?: string;
   tagline: {
     ar: string;
     fr: string;
@@ -14,7 +22,7 @@ export interface DemoPlan {
     fr: string;
     en: string;
   };
-  duration: '1_month' | '3_months' | '1_year';
+  duration: string;
   durationLabel: {
     ar: string;
     fr: string;
@@ -323,5 +331,125 @@ export const DEMO_PLANS: DemoPlan[] = [
       en: ['Single developer license policy'],
     },
     isFeatured: false,
+  },
+  {
+    id: 'plan-free-fire-310',
+    slug: 'free-fire-diamonds',
+    productType: 'GAME_TOPUP',
+    name: 'Free Fire Diamonds',
+    provider: 'Garena',
+    category: 'gaming',
+    requiresPlayerId: true,
+    playerIdLabel: {
+      ar: 'معرف لاعب فري فاير (Free Fire Player ID)',
+      fr: 'ID Joueur Free Fire (Player ID)',
+      en: 'Free Fire Player ID',
+    },
+    playerIdPlaceholder: '1984726510',
+    tagline: {
+      ar: 'شحن فوري ومباشر لجواهر فري فاير عبر الـ ID بالدينار التونسي',
+      fr: 'Recharge directe Diamants Free Fire par ID Joueur en TND',
+      en: 'Instant direct Free Fire Diamonds top-up via Player ID in TND',
+    },
+    description: {
+      ar: 'اشحن جواهر Garena Free Fire مباشرة في حسابك عبر معرف اللاعب فقط بدون كلمة مرور.',
+      fr: 'Rechargez vos Diamants Free Fire directement sur votre compte via Player ID sans mot de passe.',
+      en: 'Top up Free Fire Diamonds directly to your account via Player ID without password.',
+    },
+    duration: '310_diamonds',
+    durationLabel: {
+      ar: '310 جوهرة (+31 مكافأة)',
+      fr: '310 Diamants (+31 Bonus)',
+      en: '310 Diamonds (+31 Bonus)',
+    },
+    priceTND: 12.5,
+    deliveryMethod: {
+      ar: 'شحن مباشر وفوري عبر معرف اللاعب (Player ID)',
+      fr: 'Recharge directe instantanée via ID Joueur',
+      en: 'Instant Direct Top-Up via Player ID',
+    },
+    features: {
+      ar: [
+        '310 جوهرة أصلية + 31 جوهرة مكافأة',
+        'شحن مباشر عبر Player ID بدون كلمة مرور',
+        'دفع محلي بالدينار التونسي (D17 / Flouci)',
+      ],
+      fr: [
+        '310 Diamants officiels + 31 Diamants bonus',
+        'Crédit direct via Player ID sans mot de passe',
+        'Paiement local en Dinars Tunisiens (TND)',
+      ],
+      en: [
+        '310 Official Diamonds + 31 Bonus Diamonds',
+        'Direct credit via Player ID without password',
+        'Local payment in Tunisian Dinars (TND)',
+      ],
+    },
+    restrictions: {
+      ar: ['يرجى التأكد من صحة معرف اللاعب قبل تأكيد الطلب'],
+      fr: ['Vérifiez votre Player ID avant validation'],
+      en: ['Double-check your Player ID before confirming'],
+    },
+    isFeatured: true,
+  },
+  {
+    id: 'plan-pubg-325-uc',
+    slug: 'pubg-mobile-uc',
+    productType: 'GAME_TOPUP',
+    name: 'PUBG Mobile UC',
+    provider: 'Tencent / Krafton',
+    category: 'gaming',
+    requiresPlayerId: true,
+    playerIdLabel: {
+      ar: 'معرف لاعب ببجي موبايل (PUBG Character ID)',
+      fr: 'ID Personnage PUBG Mobile (Character ID)',
+      en: 'PUBG Mobile Character ID',
+    },
+    playerIdPlaceholder: '51234567890',
+    tagline: {
+      ar: 'شدات ببجي موبايل العالمية رسمية ومضمونة لتفعيل الرويال باس',
+      fr: 'UC PUBG Mobile Global officiels via Character ID',
+      en: 'Official Global PUBG Mobile UC via Character ID',
+    },
+    description: {
+      ar: 'شحن شدات PUBG Mobile لحسابك العالمي مباشرة عبر Character ID.',
+      fr: 'Rechargez vos UC PUBG Mobile Global directement via votre Character ID.',
+      en: 'Top up Global PUBG Mobile UC directly via Character ID.',
+    },
+    duration: '325_uc',
+    durationLabel: {
+      ar: '325 شدة PUBG UC',
+      fr: '325 PUBG UC',
+      en: '325 PUBG UC',
+    },
+    priceTND: 18.0,
+    deliveryMethod: {
+      ar: 'شحن مباشر وفوري عبر معرف اللاعب (Player ID)',
+      fr: 'Recharge directe instantanée via ID Joueur',
+      en: 'Instant Direct Top-Up via Player ID',
+    },
+    features: {
+      ar: [
+        '300 + 25 شدة PUBG UC رسمية',
+        'مثالية لتفعيل Elite Royale Pass',
+        'شحن سريع عبر Character ID فقط',
+      ],
+      fr: [
+        '300 + 25 PUBG UC officiels',
+        'Idéal pour activer l’Elite Royale Pass',
+        'Livraison rapide via Character ID',
+      ],
+      en: [
+        '300 + 25 Official PUBG UC',
+        'Ideal for Elite Royale Pass activation',
+        'Fast delivery via Character ID only',
+      ],
+    },
+    restrictions: {
+      ar: ['يدعم الحسابات العالمية (Global) فقط'],
+      fr: ['Compatible comptes Global uniquement'],
+      en: ['Supports Global accounts only'],
+    },
+    isFeatured: true,
   },
 ];

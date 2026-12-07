@@ -5,7 +5,7 @@ export interface SanjoubProductMeta {
   slug: string;
   name: string;
   provider: string;
-  category: 'ai' | 'design' | 'video' | 'developer' | 'productivity' | 'entertainment';
+  category: 'ai' | 'design' | 'video' | 'developer' | 'productivity' | 'entertainment' | 'gaming';
   startingPriceTND: number;
   durationLabel: {
     ar: string;
@@ -355,6 +355,173 @@ export const SANJOUB_CATALOG: SanjoubProductMeta[] = [
     },
     bestForProfessions: ['music', 'student', 'general'],
     deliveryType: 'direct_invite',
+  },
+  {
+    id: 'free-fire-diamonds',
+    slug: 'free-fire-diamonds',
+    name: 'Free Fire Diamonds',
+    provider: 'Garena',
+    category: 'gaming',
+    startingPriceTND: 4.5,
+    durationLabel: {
+      ar: '100 - 1060 جوهرة',
+      arabizi: '100 - 1060 Diamants',
+      fr: '100 - 1060 Diamants',
+      en: '100 - 1060 Diamonds',
+    },
+    pricingVariants: [
+      { duration: '100_diamonds', priceTND: 4.5, labelAr: '4.5 د.ت (100+10 جوهرة)', labelFr: '4.5 TND (100+10 Diamants)', labelEn: '4.5 TND (100+10 Diamonds)' },
+      { duration: '310_diamonds', priceTND: 12.5, labelAr: '12.5 د.ت (310+31 جوهرة)', labelFr: '12.5 TND (310+31 Diamants)', labelEn: '12.5 TND (310+31 Diamonds)' },
+      { duration: '520_diamonds', priceTND: 20, labelAr: '20.0 د.ت (520+52 جوهرة)', labelFr: '20.0 TND (520+52 Diamants)', labelEn: '20.0 TND (520+52 Diamonds)' },
+      { duration: '1060_diamonds', priceTND: 39, labelAr: '39.0 د.ت (1060+106 جوهرة)', labelFr: '39.0 TND (1060+106 Diamants)', labelEn: '39.0 TND (1060+106 Diamonds)' },
+    ],
+    tagline: {
+      ar: 'شحن فوري لجواهر فري فاير مباشرة عبر Player ID بدون كلمة مرور',
+      arabizi: 'Cha7n jawaher Free Fire direct bel Player ID blach mot de passe',
+      fr: 'Recharge directe Diamants Free Fire via Player ID sans mot de passe',
+      en: 'Instant Free Fire Diamonds top-up via Player ID without password',
+    },
+    highlights: {
+      ar: 'تسليم فوري عبر الـ ID فقط، يدعم D17 و Flouci بالدينار التونسي',
+      arabizi: 'Direct bel ID, khlas bel D17 w Flouci bettounsi',
+      fr: 'Crédit direct via Player ID en Dinars Tunisiens (D17 / Flouci)',
+      en: 'Direct Player ID delivery priced in Tunisian Dinars (TND)',
+    },
+    bestForProfessions: ['student', 'general'],
+    deliveryType: 'player_id_topup',
+  },
+  {
+    id: 'pubg-mobile-uc',
+    slug: 'pubg-mobile-uc',
+    name: 'PUBG Mobile UC',
+    provider: 'Tencent / Krafton',
+    category: 'gaming',
+    startingPriceTND: 4,
+    durationLabel: {
+      ar: '60 - 1800 UC',
+      arabizi: '60 - 1800 UC',
+      fr: '60 - 1800 UC',
+      en: '60 - 1800 UC',
+    },
+    pricingVariants: [
+      { duration: '60_uc', priceTND: 4, labelAr: '4.0 د.ت (60 UC)', labelFr: '4.0 TND (60 UC)', labelEn: '4.0 TND (60 UC)' },
+      { duration: '325_uc', priceTND: 18, labelAr: '18.0 د.ت (325 UC)', labelFr: '18.0 TND (325 UC)', labelEn: '18.0 TND (325 UC)' },
+      { duration: '660_uc', priceTND: 35, labelAr: '35.0 د.ت (660 UC)', labelFr: '35.0 TND (660 UC)', labelEn: '35.0 TND (660 UC)' },
+      { duration: '1800_uc', priceTND: 89, labelAr: '89.0 د.ت (1800 UC)', labelFr: '89.0 TND (1800 UC)', labelEn: '89.0 TND (1800 UC)' },
+    ],
+    tagline: {
+      ar: 'شدات ببجي موبايل العالمية لتفعيل الرويال باس عبر Character ID',
+      arabizi: 'UC PUBG Mobile Global lel Royale Pass direct bel Character ID',
+      fr: 'UC PUBG Mobile Global officiels via Character ID pour le Royale Pass',
+      en: 'Official Global PUBG Mobile UC via Character ID for Royale Pass',
+    },
+    highlights: {
+      ar: 'نسخة عالمية Global، شحن مباشر عبر رقم اللاعب بدون باسورد',
+      arabizi: 'Global account, cha7n direct bel ID',
+      fr: 'Version Globale, crédit direct par Character ID sans mot de passe',
+      en: 'Global version, direct Character ID top-up without password',
+    },
+    bestForProfessions: ['student', 'general'],
+    deliveryType: 'player_id_topup',
+  },
+  {
+    id: 'valorant-points-vp',
+    slug: 'valorant-points-vp',
+    name: 'Valorant Points (VP)',
+    provider: 'Riot Games',
+    category: 'gaming',
+    startingPriceTND: 19,
+    durationLabel: {
+      ar: '475 - 2050 VP',
+      arabizi: '475 - 2050 VP',
+      fr: '475 - 2050 VP',
+      en: '475 - 2050 VP',
+    },
+    pricingVariants: [
+      { duration: '475_vp', priceTND: 19, labelAr: '19.0 د.ت (475 VP)', labelFr: '19.0 TND (475 VP)', labelEn: '19.0 TND (475 VP)' },
+      { duration: '1000_vp', priceTND: 36, labelAr: '36.0 د.ت (1000 VP)', labelFr: '36.0 TND (1000 VP)', labelEn: '36.0 TND (1000 VP)' },
+      { duration: '2050_vp', priceTND: 72, labelAr: '72.0 د.ت (2050 VP)', labelFr: '72.0 TND (2050 VP)', labelEn: '72.0 TND (2050 VP)' },
+    ],
+    tagline: {
+      ar: 'نقاط فالورانت الرسمية لحسابات أوروبا وتونس (EU / MENA)',
+      arabizi: 'Valorant Points VP officiels lel comptes EU w Tounes',
+      fr: 'Valorant Points (VP) officiels pour comptes Europe / Tunisie (EU/MENA)',
+      en: 'Official Valorant Points (VP) for Europe / Tunisia (EU/MENA) accounts',
+    },
+    highlights: {
+      ar: 'أكواد رسمية مضمونة لفتح Battlepass وسكنات الأسلحة',
+      arabizi: 'Codes officiels lel Battlepass w skins',
+      fr: 'Codes Riot officiels garantis pour Battlepass et skins',
+      en: 'Guaranteed official Riot codes for Battlepass and weapon skins',
+    },
+    bestForProfessions: ['student', 'general'],
+    deliveryType: 'voucher_code',
+  },
+  {
+    id: 'mobile-legends-diamonds',
+    slug: 'mobile-legends-diamonds',
+    name: 'Mobile Legends (MLBB) Diamonds',
+    provider: 'Moonton',
+    category: 'gaming',
+    startingPriceTND: 6.5,
+    durationLabel: {
+      ar: '86 - 706 جوهرة',
+      arabizi: '86 - 706 Diamants',
+      fr: '86 - 706 Diamants',
+      en: '86 - 706 Diamonds',
+    },
+    pricingVariants: [
+      { duration: '86_mlbb', priceTND: 6.5, labelAr: '6.5 د.ت (86 جوهرة)', labelFr: '6.5 TND (86 Diamants)', labelEn: '6.5 TND (86 Diamonds)' },
+      { duration: '257_mlbb', priceTND: 18.5, labelAr: '18.5 د.ت (257 جوهرة)', labelFr: '18.5 TND (257 Diamants)', labelEn: '18.5 TND (257 Diamonds)' },
+      { duration: '706_mlbb', priceTND: 48, labelAr: '48.0 د.ت (706 جوهرة)', labelFr: '48.0 TND (706 Diamants)', labelEn: '48.0 TND (706 Diamonds)' },
+    ],
+    tagline: {
+      ar: 'شحن مباشر لجواهر موبايل ليجند عبر User ID و Zone ID',
+      arabizi: 'Cha7n jawaher Mobile Legends MLBB bel User ID w Zone ID',
+      fr: 'Recharge directe Diamants MLBB via User ID et Zone ID',
+      en: 'Direct MLBB Diamonds top-up via User ID and Zone ID',
+    },
+    highlights: {
+      ar: 'تفعيل Starlight وسكنات الأبطال فوراً بالدينار التونسي',
+      arabizi: 'Starlight w skins direct bel dinar ettounsi',
+      fr: 'Pass Starlight et skins héros instantanément en TND',
+      en: 'Instant Starlight Pass and hero skins in TND',
+    },
+    bestForProfessions: ['student', 'general'],
+    deliveryType: 'player_id_topup',
+  },
+  {
+    id: 'efootball-coins',
+    slug: 'efootball-coins',
+    name: 'eFootball Coins',
+    provider: 'Konami',
+    category: 'gaming',
+    startingPriceTND: 19.5,
+    durationLabel: {
+      ar: '550 - 2130 كوينز',
+      arabizi: '550 - 2130 Coins',
+      fr: '550 - 2130 Pièces',
+      en: '550 - 2130 Coins',
+    },
+    pricingVariants: [
+      { duration: '550_coins', priceTND: 19.5, labelAr: '19.5 د.ت (550 كوينز)', labelFr: '19.5 TND (550 Pièces)', labelEn: '19.5 TND (550 Coins)' },
+      { duration: '1040_coins', priceTND: 36, labelAr: '36.0 د.ت (1040 كوينز)', labelFr: '36.0 TND (1040 Pièces)', labelEn: '36.0 TND (1040 Coins)' },
+      { duration: '2130_coins', priceTND: 71, labelAr: '71.0 د.ت (2130 كوينز)', labelFr: '71.0 TND (2130 Pièces)', labelEn: '71.0 TND (2130 Coins)' },
+    ],
+    tagline: {
+      ar: 'شحن كوينز إي فوتبول لفتح بكجات الأساطير والـ Epic بالدينار التونسي',
+      arabizi: 'Cha7n eFootball Coins lel packs Epic w Dream Team',
+      fr: 'Recharge Pièces eFootball Konami pour packs Epic & Dream Team',
+      en: 'Konami eFootball Coins top-up for Epic packs & Dream Team',
+    },
+    highlights: {
+      ar: 'متاح للموبايل والكونسول بمرافقة آمنة من فريق الدعم التونسي',
+      arabizi: 'Mobile w PlayStation b dhamen Tooly.tn',
+      fr: 'Disponible Mobile & Console avec accompagnement support Tunisie',
+      en: 'Available for Mobile & Console with local Tunisian support',
+    },
+    bestForProfessions: ['student', 'general'],
+    deliveryType: 'manual_support',
   },
 ];
 

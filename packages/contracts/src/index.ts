@@ -15,6 +15,16 @@ export const LOCALE_DIRECTIONS: Record<Locale, TextDirection> = {
 };
 
 /**
+ * Product Type classification across Catalog, Admin, and Orders
+ */
+export type ProductType = 'SUBSCRIPTION' | 'GAME_TOPUP';
+
+export const PRODUCT_TYPES: readonly ProductType[] = [
+  'SUBSCRIPTION',
+  'GAME_TOPUP',
+] as const;
+
+/**
  * Currency configuration
  */
 export const DEFAULT_CURRENCY = 'TND';

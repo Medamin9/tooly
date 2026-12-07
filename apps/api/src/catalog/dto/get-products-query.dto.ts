@@ -20,6 +20,14 @@ export class GetProductsQueryDto {
   @IsOptional()
   category?: string;
 
+  @ApiPropertyOptional({
+    enum: ['SUBSCRIPTION', 'GAME_TOPUP'],
+    description: 'Filter by product type (SUBSCRIPTION or GAME_TOPUP)',
+  })
+  @IsEnum(['SUBSCRIPTION', 'GAME_TOPUP'])
+  @IsOptional()
+  productType?: 'SUBSCRIPTION' | 'GAME_TOPUP';
+
   @ApiPropertyOptional({ description: 'Search term for product name or description' })
   @IsString()
   @IsOptional()

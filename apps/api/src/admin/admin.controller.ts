@@ -46,11 +46,13 @@ export class AdminController {
     @Query('page') page?: number,
     @Query('limit') limit?: number,
     @Query('search') search?: string,
+    @Query('productType') productType?: 'SUBSCRIPTION' | 'GAME_TOPUP',
   ) {
     return this.adminService.getProducts(
       page ? Number(page) : 1,
       limit ? Number(limit) : 20,
       search,
+      productType,
     );
   }
 

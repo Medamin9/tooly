@@ -11,6 +11,8 @@ import {
   Filter,
   Check,
   XCircle,
+  Gamepad2,
+  Copy,
 } from 'lucide-react';
 import { fetchAdminOrders, updateAdminOrderStatus } from '@/lib/api/orders';
 import { Button } from '@/components/ui/Button';
@@ -170,8 +172,24 @@ export default function AdminOrdersPage() {
                     </td>
                     <td className="py-3 px-4">
                       {o.items?.map((it: any) => (
-                        <div key={it.id} className="text-ink font-medium">
-                          {it.productTitle} ({it.planDuration}) × {it.quantity}
+                        <div key={it.id} className="space-y-1">
+                          <div className="text-ink font-medium">
+                            {it.productTitle} ({it.planDuration}) × {it.quantity}
+                          </div>
+                          {it.playerAccount && (
+                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tooly-soft-red/70 border border-tooly-red/25 text-[11px] font-mono font-bold text-tooly-red">
+                              <Gamepad2 className="w-3 h-3 shrink-0" />
+                              <span dir="ltr">ID: {it.playerAccount}</span>
+                              <button
+                                type="button"
+                                onClick={() => navigator.clipboard.writeText(it.playerAccount)}
+                                title="نسخ معرف اللاعب"
+                                className="text-ink/70 hover:text-ink ms-0.5"
+                              >
+                                <Copy className="w-3 h-3" />
+                              </button>
+                            </div>
+                          )}
                         </div>
                       ))}
                     </td>
@@ -211,6 +229,30 @@ export default function AdminOrdersPage() {
         description={`العميل: ${selectedOrder?.customer?.name} (${selectedOrder?.customer?.email})`}
       >
         <div className="space-y-4 text-start">
+          {selectedOrder?.items?.some((it: any) => it.playerAccount) && (
+            <div className="p-3 rounded-control bg-tooly-soft-red/50 border border-tooly-red/25 text-xs space-y-1">
+              <div className="font-bold text-tooly-red flex items-center gap-1.5">
+                <Gamepad2 className="w-4 h-4" />
+                <span>معرف حساب اللاعب للشحن المباشر (Player ID):</span>
+              </div>
+              {selectedOrder.items
+                .filter((it: any) => it.playerAccount)
+                .map((it: any) => (
+                  <div key={it.id} className="flex items-center justify-between bg-surface px-2.5 py-1.5 rounded border border-line font-mono font-bold text-ink">
+                    <span dir="ltr">{it.playerAccount}</span>
+                    <button
+                      type="button"
+                      onClick={() => navigator.clipboard.writeText(it.playerAccount)}
+                      className="text-[11px] font-sans text-tooly-red hover:underline inline-flex items-center gap-1"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>نسخ</span>
+                    </button>
+                  </div>
+                ))}
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-bold text-ink mb-1.5">
               الحالة الجديدة للطلب:

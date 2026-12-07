@@ -13,6 +13,7 @@ import {
   Check,
   AlertCircle,
   Building,
+  Gamepad2,
 } from 'lucide-react';
 import { Locale, SUPPORTED_LOCALES } from '@tooly/contracts';
 import { dictionaries } from '@/lib/i18n/dictionaries';
@@ -126,8 +127,13 @@ function CheckoutInner({
     name: '',
     email: '',
     phone: '',
+    playerAccount: '',
     notes: '',
   });
+
+  const isGameTopup =
+    selectedPlan.productType === 'GAME_TOPUP' || selectedPlan.category === 'gaming';
+  const requiresPlayerId = isGameTopup && Boolean(selectedPlan.requiresPlayerId);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -136,6 +142,17 @@ function CheckoutInner({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (requiresPlayerId && !form.playerAccount.trim()) {
+      setError(
+        isAr
+          ? 'يرجى إدخال معرف اللاعب (Player ID) الخاص بك لإتمام شحن اللعبة.'
+          : isFr
+            ? 'Veuillez saisir votre ID Joueur (Player ID) pour effectuer la recharge.'
+            : 'Please enter your in-game Player ID to complete the top-up.',
+      );
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
 
@@ -149,6 +166,9 @@ function CheckoutInner({
           {
             planVariantId: activeVariant?.id || selectedPlan.id,
             quantity: 1,
+            ...(form.playerAccount.trim()
+              ? { playerAccount: form.playerAccount.trim() }
+              : {}),
           },
         ],
       });
@@ -190,15 +210,34 @@ function CheckoutInner({
       {!confirmedOrder ? (
         <div className="space-y-8">
           <div>
-            <Badge variant="accent" size="sm" className="mb-2">
-              {isAr ? 'طلب اشتراك آمن' : isFr ? 'Commande sécurisée' : 'Secure Order'}
+            <Badge variant="accent" size="sm" className="mb-2 inline-flex items-center gap-1.5">
+              {isGameTopup && <Gamepad2 className="w-3.5 h-3.5" />}
+              <span>
+                {isGameTopup
+                  ? isAr
+                    ? 'شحن ألعاب وجواهر فوري'
+                    : isFr
+                      ? 'Recharge Jeux & Diamants'
+                      : 'Instant Game Top-Up'
+                  : isAr
+                    ? 'طلب اشتراك آمن'
+                    : isFr
+                      ? 'Commande sécurisée'
+                      : 'Secure Order'}
+              </span>
             </Badge>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-2">
-              {isAr
-                ? 'إتمام طلب الاشتراك بالدينار التونسي'
-                : isFr
-                  ? 'Finaliser votre commande en Dinars Tunisiens'
-                  : 'Complete Your Order in Tunisian Dinars'}
+              {isGameTopup
+                ? isAr
+                  ? 'إتمام طلب شحن اللعبة بالدينار التونسي'
+                  : isFr
+                    ? 'Finaliser votre recharge de jeu en Dinars Tunisiens'
+                    : 'Complete Your Game Top-Up in Tunisian Dinars'
+                : isAr
+                  ? 'إتمام طلب الاشتراك بالدينار التونسي'
+                  : isFr
+                    ? 'Finaliser votre commande en Dinars Tunisiens'
+                    : 'Complete Your Order in Tunisian Dinars'}
             </h1>
             <p className="text-sm text-muted">
               {isAr
@@ -223,6 +262,32 @@ function CheckoutInner({
                 <h3 className="text-sm font-bold text-ink uppercase tracking-wider pb-2 border-b border-line">
                   {isAr ? 'بيانات العميل المستلم' : isFr ? 'Coordonnées de livraison' : 'Customer Contact Details'}
                 </h3>
+
+                {isGameTopup && (
+                  <div className="p-4 rounded-control bg-tooly-soft-red/45 border border-tooly-red/30 space-y-2">
+                    <label className="block text-xs font-extrabold text-ink flex items-center gap-1.5">
+                      <Gamepad2 className="w-4 h-4 text-tooly-red shrink-0" />
+                      <span>{selectedPlan.playerIdLabel[typedLocale]}</span>
+                      {requiresPlayerId && <span className="text-tooly-red">*</span>}
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      required={requiresPlayerId}
+                      value={form.playerAccount}
+                      onChange={(e) => setForm({ ...form, playerAccount: e.target.value })}
+                      placeholder={selectedPlan.playerIdPlaceholder || '1234567890'}
+                      className="w-full px-3.5 py-2.5 bg-surface text-ink text-sm font-mono font-bold rounded-control border border-tooly-red/40 focus:outline-none focus:border-tooly-red focus:ring-1 focus:ring-tooly-red"
+                    />
+                    <span className="text-[11px] text-muted block leading-snug">
+                      {isAr
+                        ? '🔒 شحن آمن 100%: لا نطلب كلمة مرور حسابك أبداً. تأكد فقط من كتابة الـ ID بشكل صحيح.'
+                        : isFr
+                          ? '🔒 100% sécurisé : aucun mot de passe requis. Vérifiez simplement votre ID Joueur.'
+                          : '🔒 100% safe: we never ask for your password. Double-check your Player ID before submitting.'}
+                    </span>
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-semibold text-ink mb-1.5">
@@ -369,7 +434,17 @@ function CheckoutInner({
                 <div className="bg-paper p-3 rounded-control border border-line text-xs space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted">
-                      {isAr ? 'المدة:' : isFr ? 'Durée :' : 'Duration:'}
+                      {isGameTopup
+                        ? isAr
+                          ? 'فئة الشحن:'
+                          : isFr
+                            ? 'Pack :'
+                            : 'Pack:'
+                        : isAr
+                          ? 'المدة:'
+                          : isFr
+                            ? 'Durée :'
+                            : 'Duration:'}
                     </span>
                     <span className="font-bold text-ink">
                       {activeVariant?.durationLabel[typedLocale] || selectedPlan.durationLabel[typedLocale]}
@@ -381,12 +456,30 @@ function CheckoutInner({
                     </span>
                     <span className="font-bold text-emerald-800">{selectedPlan.deliveryMethod[typedLocale]}</span>
                   </div>
+                  {isGameTopup && form.playerAccount.trim() && (
+                    <div className="flex justify-between pt-1 border-t border-line/70">
+                      <span className="text-muted">Player ID:</span>
+                      <span className="font-mono font-bold text-tooly-red" dir="ltr">
+                        {form.playerAccount.trim()}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {selectedPlan.variants.length > 1 && (
                   <div className="text-xs space-y-1.5">
                     <label className="block font-semibold text-ink">
-                      {isAr ? 'اختيار مدة الباقة:' : isFr ? 'Sélectionner la durée :' : 'Select Plan Duration:'}
+                      {isGameTopup
+                        ? isAr
+                          ? 'تغيير فئة الجواهر / النقاط:'
+                          : isFr
+                            ? 'Choisir un autre pack :'
+                            : 'Select Denomination:'
+                        : isAr
+                          ? 'اختيار مدة الباقة:'
+                          : isFr
+                            ? 'Sélectionner la durée :'
+                            : 'Select Plan Duration:'}
                     </label>
                     <select
                       value={activeVariant?.id || ''}

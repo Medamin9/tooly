@@ -16,6 +16,7 @@ import {
   Terminal,
   Workflow,
   Layers,
+  Gamepad2,
 } from 'lucide-react';
 import { Locale } from '@tooly/contracts';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
@@ -33,9 +34,10 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
   video: Video,
   developer: Terminal,
   productivity: Workflow,
+  gaming: Gamepad2,
 };
 
-type DictCategoryKey = 'ai' | 'design' | 'video' | 'productivity' | 'developer';
+type DictCategoryKey = 'ai' | 'design' | 'video' | 'productivity' | 'developer' | 'gaming';
 
 export function ProductDetailView({
   plan,
@@ -65,6 +67,7 @@ export function ProductDetailView({
   const categoryLabel = plan.categoryName || dictCategory;
   const productLogo = plan.resolvedIconUrl;
 
+  const isGameTopup = plan.productType === 'GAME_TOPUP' || plan.category === 'gaming';
   const isDemo = activeVariant?.isDemo ?? plan.isDemo;
   const displayDuration = activeVariant?.durationLabel[locale] ?? plan.durationLabel[locale];
   const displayFeatures = activeVariant?.features ?? plan.features[locale];
@@ -98,7 +101,11 @@ export function ProductDetailView({
           <li className="text-line">/</li>
           <li>
             <Link
-              href={`/${locale}/catalog?category=${encodeURIComponent(plan.category)}`}
+              href={
+                isGameTopup
+                  ? `/${locale}/catalog?tab=games`
+                  : `/${locale}/catalog?category=${encodeURIComponent(plan.category)}`
+              }
               className="text-muted hover:text-ink transition-colors"
             >
               {categoryLabel}
@@ -195,11 +202,17 @@ export function ProductDetailView({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-line">
               <div className="bg-surface p-3 rounded-control border border-line">
                 <span className="text-[11px] text-muted block mb-0.5">
-                  {locale === 'ar'
-                    ? 'مدة الاشتراك'
-                    : locale === 'fr'
-                    ? 'Durée'
-                    : 'Duration'}
+                  {isGameTopup
+                    ? locale === 'ar'
+                      ? 'فئة الشحن'
+                      : locale === 'fr'
+                        ? 'Pack / Montant'
+                        : 'Denomination'
+                    : locale === 'ar'
+                      ? 'مدة الاشتراك'
+                      : locale === 'fr'
+                        ? 'Durée'
+                        : 'Duration'}
                 </span>
                 <span className="text-xs sm:text-sm font-bold text-ink">
                   {displayDuration}

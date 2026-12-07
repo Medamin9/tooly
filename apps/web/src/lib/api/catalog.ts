@@ -1,4 +1,4 @@
-import { Locale } from '@tooly/contracts';
+import { Locale, ProductType } from '@tooly/contracts';
 import { DEMO_PLANS } from '../catalog/data';
 import { dictionaries } from '../i18n/dictionaries';
 import { getCategoryFallbackImage } from '../media/category-image';
@@ -37,6 +37,7 @@ export interface ApiProductVariant {
 export interface ApiProduct {
   id: string;
   slug: string;
+  productType?: ProductType;
   name: string;
   tagline: string | null;
   description: string | null;
@@ -45,6 +46,9 @@ export interface ApiProduct {
   categoryName?: string;
   deliveryMethod: string;
   deliveryMethodLabels?: LocalizedOptionLabels;
+  requiresPlayerId?: boolean;
+  playerIdLabel?: LocalizedOptionLabels | null;
+  playerIdPlaceholder?: string | null;
   isPublished: boolean;
   isDemo: boolean;
   iconUrl?: string | null;
@@ -65,12 +69,16 @@ function buildFallbackApiProducts(locale: Locale): ApiProduct[] {
   return DEMO_PLANS.map((plan) => ({
     id: plan.id,
     slug: plan.slug,
+    productType: plan.productType || 'SUBSCRIPTION',
     name: plan.name,
     tagline: plan.tagline[locale],
     description: plan.description[locale],
     provider: plan.provider,
     categorySlug: plan.category,
     deliveryMethod: plan.deliveryMethod[locale],
+    requiresPlayerId: Boolean(plan.requiresPlayerId),
+    playerIdLabel: plan.playerIdLabel || null,
+    playerIdPlaceholder: plan.playerIdPlaceholder || null,
     isPublished: true,
     isDemo: true,
     iconUrl: null,
@@ -96,6 +104,7 @@ function buildFallbackApiProducts(locale: Locale): ApiProduct[] {
 export async function fetchCatalogProducts(params: {
   locale?: Locale;
   category?: string;
+  productType?: ProductType;
   search?: string;
   duration?: string;
   page?: number;
@@ -105,6 +114,7 @@ export async function fetchCatalogProducts(params: {
   const query = new URLSearchParams();
   if (params.locale) query.set('locale', params.locale);
   if (params.category && params.category !== 'all') query.set('category', params.category);
+  if (params.productType) query.set('productType', params.productType);
   if (params.search) query.set('search', params.search);
   if (params.duration && params.duration !== 'all') query.set('duration', params.duration);
   if (params.page) query.set('page', params.page.toString());
@@ -129,7 +139,10 @@ export async function fetchCatalogProducts(params: {
     };
   } catch {
     const locale = params.locale || 'ar';
-    const fallbackItems = buildFallbackApiProducts(locale);
+    const allFallback = buildFallbackApiProducts(locale);
+    const fallbackItems = params.productType
+      ? allFallback.filter((item) => (item.productType || 'SUBSCRIPTION') === params.productType)
+      : allFallback;
     return {
       items: fallbackItems,
       total: fallbackItems.length,

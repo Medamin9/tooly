@@ -1,4 +1,4 @@
-import { Locale } from '@tooly/contracts';
+import { Locale, ProductType } from '@tooly/contracts';
 import type { ApiProduct, ApiProductVariant } from '../api/catalog';
 import { DEMO_PLANS, DemoPlan } from './data';
 import { resolveProductIconPath } from '../media/product-image';
@@ -16,12 +16,16 @@ export interface StorefrontVariant {
   restrictions: string[];
 }
 
-export interface StorefrontPlan extends Omit<DemoPlan, 'category' | 'duration'> {
+export interface StorefrontPlan extends Omit<DemoPlan, 'category' | 'duration' | 'productType'> {
   productId?: string;
+  productType: ProductType;
   category: string;
   categoryName?: string;
   duration: string;
   deliveryMethodCode?: string;
+  requiresPlayerId: boolean;
+  playerIdLabel: Record<Locale, string>;
+  playerIdPlaceholder: string;
   isDemo: boolean;
   isPublished?: boolean;
   isAvailable?: boolean;
@@ -36,6 +40,31 @@ const DURATION_LABELS: Record<string, Record<Locale, string>> = {
   '6_months': { ar: '6 أشهر', fr: '6 mois', en: '6 months' },
   '1_year': { ar: 'سنة كاملة', fr: '1 an', en: '1 year' },
   lifetime: { ar: 'مدى الحياة', fr: 'À vie', en: 'Lifetime' },
+  '100_diamonds': { ar: '100 جوهرة (+10)', fr: '100 Diamants (+10)', en: '100 Diamonds (+10)' },
+  '310_diamonds': { ar: '310 جوهرة (+31)', fr: '310 Diamants (+31)', en: '310 Diamonds (+31)' },
+  '520_diamonds': { ar: '520 جوهرة (+52)', fr: '520 Diamants (+52)', en: '520 Diamonds (+52)' },
+  '1060_diamonds': { ar: '1060 جوهرة (+106)', fr: '1060 Diamants (+106)', en: '1060 Diamonds (+106)' },
+  '86_mlbb': { ar: '86 جوهرة MLBB', fr: '86 Diamants MLBB', en: '86 MLBB Diamonds' },
+  '257_mlbb': { ar: '257 جوهرة MLBB', fr: '257 Diamants MLBB', en: '257 MLBB Diamonds' },
+  '706_mlbb': { ar: '706 جوهرة MLBB', fr: '706 Diamants MLBB', en: '706 MLBB Diamonds' },
+  '60_uc': { ar: '60 شدة PUBG UC', fr: '60 PUBG UC', en: '60 PUBG UC' },
+  '325_uc': { ar: '325 شدة PUBG UC', fr: '325 PUBG UC', en: '325 PUBG UC' },
+  '660_uc': { ar: '660 شدة PUBG UC', fr: '660 PUBG UC', en: '660 PUBG UC' },
+  '1800_uc': { ar: '1800 شدة PUBG UC', fr: '1800 PUBG UC', en: '1800 PUBG UC' },
+  '475_vp': { ar: '475 نقطة Valorant VP', fr: '475 Valorant VP', en: '475 Valorant VP' },
+  '1000_vp': { ar: '1000 نقطة Valorant VP', fr: '1000 Valorant VP', en: '1000 Valorant VP' },
+  '2050_vp': { ar: '2050 نقطة Valorant VP', fr: '2050 Valorant VP', en: '2050 Valorant VP' },
+  '550_coins': { ar: '550 كوينز eFootball', fr: '550 Pièces eFootball', en: '550 eFootball Coins' },
+  '1040_coins': { ar: '1040 كوينز eFootball', fr: '1040 Pièces eFootball', en: '1040 eFootball Coins' },
+  '2130_coins': { ar: '2130 كوينز eFootball', fr: '2130 Pièces eFootball', en: '2130 eFootball Coins' },
+  '800_robux': { ar: '800 روبوكس Roblox', fr: '800 Robux Roblox', en: '800 Roblox Robux' },
+  '1700_robux': { ar: '1700 روبوكس Roblox', fr: '1700 Robux Roblox', en: '1700 Roblox Robux' },
+};
+
+const DEFAULT_PLAYER_ID_LABELS: Record<Locale, string> = {
+  ar: 'معرف اللاعب في اللعبة (Player ID)',
+  fr: 'Identifiant Joueur (Player ID)',
+  en: 'In-Game Player ID',
 };
 
 const DELIVERY_METHOD_LABELS: Record<string, Record<Locale, string>> = {
@@ -53,6 +82,11 @@ const DELIVERY_METHOD_LABELS: Record<string, Record<Locale, string>> = {
     ar: 'تسليم كود تفعيل فوري عبر البريد',
     fr: 'Livraison d’un code d’activation par e-mail',
     en: 'Instant activation voucher code delivered by email',
+  },
+  DIRECT_PLAYER_ID: {
+    ar: 'شحن مباشر وفوري عبر معرف اللاعب (Player ID)',
+    fr: 'Recharge directe instantanée via ID Joueur',
+    en: 'Instant Direct Top-Up via Player ID',
   },
   TEAM_INVITE: {
     ar: 'دعوة مساحة عمل رسمية على بريدك الشخصي',
@@ -126,9 +160,21 @@ export function mapApiProductToStorefrontPlan(
     en: list,
   });
 
+  const productType: ProductType =
+    product.productType === 'GAME_TOPUP' || product.categorySlug === 'gaming'
+      ? 'GAME_TOPUP'
+      : 'SUBSCRIPTION';
+
+  const resolvedPlayerLabel: Record<Locale, string> = {
+    ar: product.playerIdLabel?.ar || DEFAULT_PLAYER_ID_LABELS.ar,
+    fr: product.playerIdLabel?.fr || DEFAULT_PLAYER_ID_LABELS.fr,
+    en: product.playerIdLabel?.en || DEFAULT_PLAYER_ID_LABELS.en,
+  };
+
   return {
     id: primaryVariant?.id || product.id,
     productId: product.id,
+    productType,
     slug: product.slug,
     name: product.name || product.slug,
     provider: product.provider,
@@ -141,6 +187,9 @@ export function mapApiProductToStorefrontPlan(
     priceTND: primaryVariant?.priceTND ?? 0,
     deliveryMethodCode: product.deliveryMethod,
     deliveryMethod: deliveryLabels,
+    requiresPlayerId: Boolean(product.requiresPlayerId),
+    playerIdLabel: resolvedPlayerLabel,
+    playerIdPlaceholder: product.playerIdPlaceholder || '1234567890',
     features: fillLocaleLists(primaryFeatures),
     restrictions: fillLocaleLists(primaryRestrictions),
     isFeatured: true,
@@ -172,6 +221,10 @@ export function mapDemoPlanToStorefrontPlan(
 
   return {
     ...plan,
+    productType: plan.productType || 'SUBSCRIPTION',
+    requiresPlayerId: Boolean(plan.requiresPlayerId),
+    playerIdLabel: plan.playerIdLabel || DEFAULT_PLAYER_ID_LABELS,
+    playerIdPlaceholder: plan.playerIdPlaceholder || '1234567890',
     isDemo: true,
     isPublished: true,
     isAvailable: true,

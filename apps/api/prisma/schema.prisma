@@ -41,6 +41,11 @@ enum CatalogOptionKind {
   DURATION
 }
 
+enum ProductType {
+  SUBSCRIPTION
+  GAME_TOPUP
+}
+
 enum ContactStatus {
   UNREAD
   READ
@@ -96,22 +101,27 @@ model Category {
 }
 
 model Product {
-  id             String          @id @default(uuid())
-  slug           String          @unique
-  categoryId     String
-  provider       String          // e.g. "Anthropic", "OpenAI", "Canva"
-  deliveryMethod String          @default("OFFLINE_TRANSFER")
-  isPublished    Boolean         @default(true)
-  isDemo         Boolean         @default(true) // Explicit demo indicator
-  sortOrder      Int             @default(0)
-  iconUrl        String?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  id                  String          @id @default(uuid())
+  slug                String          @unique
+  categoryId          String
+  productType         ProductType     @default(SUBSCRIPTION)
+  provider            String          // e.g. "Anthropic", "OpenAI", "Garena", "Riot Games"
+  deliveryMethod      String          @default("OFFLINE_TRANSFER")
+  requiresPlayerId    Boolean         @default(false)
+  playerIdLabel       Json?           // Optional localized label e.g. { ar: "معرف اللاعب (Player ID)", fr: "ID Joueur", en: "Player ID" }
+  playerIdPlaceholder String?         // e.g. "1234567890" or "RiotName#TAG"
+  isPublished         Boolean         @default(true)
+  isDemo              Boolean         @default(true) // Explicit demo indicator
+  sortOrder           Int             @default(0)
+  iconUrl             String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
 
-  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  variants       PlanVariant[]
+  category            Category        @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  variants            PlanVariant[]
 
   @@index([categoryId, isPublished])
+  @@index([productType, isPublished])
   @@map("products")
 }
 
@@ -179,7 +189,8 @@ model OrderItem {
   quantity      Int         @default(1)
   unitPrice     Decimal     @db.Decimal(10, 3) // Price snapshot at purchase
   productTitle  String      // Snapshot of product name
-  planDuration  String      // Snapshot of duration
+  planDuration  String      // Snapshot of duration / top-up denomination
+  playerAccount String?     // Player ID / Riot ID / Zone ID for GAME_TOPUP orders
 
   order         Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
   planVariant   PlanVariant @relation(fields: [planVariantId], references: [id], onDelete: Restrict)

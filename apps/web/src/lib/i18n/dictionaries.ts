@@ -84,6 +84,21 @@ export interface Dictionary {
     video: { name: string; desc: string; badge: string };
     productivity: { name: string; desc: string; badge: string };
     developer: { name: string; desc: string; badge: string };
+    gaming: { name: string; desc: string; badge: string };
+  };
+  gameRechargeSection: {
+    badge: string;
+    titlePart1: string;
+    titleHighlight: string;
+    subtitle: string;
+    instantIdBadge: string;
+    noPasswordBadge: string;
+    tndBadge: string;
+    selectPackLabel: string;
+    startingFrom: string;
+    rechargeNowCta: string;
+    viewAllGamesCta: string;
+    playerIdDirectLabel: string;
   };
   curated: {
     title: string;
@@ -147,6 +162,13 @@ export interface Dictionary {
     oneMonth: string;
     threeMonths: string;
     oneYear: string;
+    tabSubscriptions: string;
+    tabGameTopups: string;
+    tabSubscriptionsSub: string;
+    tabGameTopupsSub: string;
+    allPacks: string;
+    gameFoundCount: string;
+    rechargeCta: string;
   };
   shapeHeroCta: {
     tagline: string;
@@ -382,6 +404,21 @@ export const dictionaries: Record<Locale, Dictionary> = {
       video: { name: 'المونتاج وصناعة الفيديو', desc: 'محررات فيديو سحابية ومؤثرات حديثة', badge: '4K & Motion' },
       productivity: { name: 'الإنتاجية والعمل الجماعي', desc: 'إدارة المهام ومساحات التعاون المؤسسي', badge: 'Workspace & Docs' },
       developer: { name: 'أدوات المطورين', desc: 'بيئات سحابية ومساعدات كتابة الكود', badge: 'IDE & Code' },
+      gaming: { name: 'شحن الألعاب والجواهر', desc: 'شحن فوري لجواهر Free Fire و PUBG و Valorant و MLBB عبر الـ ID', badge: 'Diamonds & Top-Up' },
+    },
+    gameRechargeSection: {
+      badge: 'جديد على Tooly.tn • شحن الألعاب',
+      titlePart1: 'شحن جواهر ونقاط الألعاب',
+      titleHighlight: 'فوراً عبر الـ ID بالدينار التونسي',
+      subtitle: 'اختر لعبتك المفضلة وحزمة الجواهر أو النقاط (Free Fire، Mobile Legends، PUBG UC، Valorant VP، eFootball) واشحن حسابك مباشرة بأمان تام وبدون كلمة مرور.',
+      instantIdBadge: 'شحن مباشر عبر Player ID',
+      noPasswordBadge: 'بدون كلمة مرور 100%',
+      tndBadge: 'دفع محلي (D17 • Flouci • تحويل)',
+      selectPackLabel: 'اختر فئة الشحن السريع:',
+      startingFrom: 'ابتداءً من',
+      rechargeNowCta: 'اشحن الآن فوراً',
+      viewAllGamesCta: 'عرض جميع الألعاب وفئات الشحن',
+      playerIdDirectLabel: 'تسليم مباشر لحساب اللاعب',
     },
     curated: {
       title: 'باقات واشتراكات مختارة',
@@ -462,6 +499,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
       oneMonth: '1 شهر',
       threeMonths: '3 أشهر',
       oneYear: '1 سنة',
+      tabSubscriptions: 'الاشتراكات والأدوات الرقمية',
+      tabGameTopups: 'شحن الألعاب ',
+      tabSubscriptionsSub: 'ذكاء اصطناعي، تصميم، مونتاج وبرمجة',
+      tabGameTopupsSub: 'Free Fire • PUBG • MLBB • Valorant • eFootball',
+      allPacks: 'جميع فئات الشحن',
+      gameFoundCount: 'لعبة متوفرة للشحن',
+      rechargeCta: 'اشحن الآن',
     },
     shapeHeroCta: {
       tagline: 'سوق الاشتراكات الرقمية',
@@ -695,6 +739,21 @@ export const dictionaries: Record<Locale, Dictionary> = {
       video: { name: 'Montage Vidéo', desc: 'Éditeurs vidéo en ligne et effets audiovisuels', badge: '4K & Motion' },
       productivity: { name: 'Productivité & Organisation', desc: 'Gestion de projets et espaces collaboratifs', badge: 'Workspace & Docs' },
       developer: { name: 'Outils Développeurs', desc: 'Environnements cloud et complétion de code', badge: 'IDE & Code' },
+      gaming: { name: 'Recharge Jeux & Diamants', desc: 'Diamants Free Fire, PUBG UC, Valorant VP et MLBB par ID Joueur', badge: 'Gaming Top-Up' },
+    },
+    gameRechargeSection: {
+      badge: 'Nouveau sur Tooly.tn • Gaming Top-Up',
+      titlePart1: 'Recharge Diamants & Jeux',
+      titleHighlight: 'instantanée par ID en Dinars (TND)',
+      subtitle: 'Sélectionnez votre jeu et votre pack (Free Fire, Mobile Legends, PUBG UC, Valorant VP, eFootball) et recevez vos crédits directement via Player ID sans mot de passe.',
+      instantIdBadge: 'Recharge directe via Player ID',
+      noPasswordBadge: '100% sans mot de passe',
+      tndBadge: 'Paiement local (D17 • Flouci • Virement)',
+      selectPackLabel: 'Choisir le pack de recharge :',
+      startingFrom: 'À partir de',
+      rechargeNowCta: 'Recharger maintenant',
+      viewAllGamesCta: 'Voir tous les jeux & packs',
+      playerIdDirectLabel: 'Crédit direct sur compte joueur',
     },
     curated: {
       title: 'Offres & forfaits sélectionnés',
@@ -775,6 +834,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
       oneMonth: '1 mois',
       threeMonths: '3 mois',
       oneYear: '1 an',
+      tabSubscriptions: 'Abonnements & Outils Pro',
+      tabGameTopups: 'Recharge Jeux',
+      tabSubscriptionsSub: 'IA, Design, Montage vidéo & Code',
+      tabGameTopupsSub: 'Free Fire • PUBG • MLBB • Valorant • eFootball',
+      allPacks: 'Tous les packs',
+      gameFoundCount: 'jeux disponibles à la recharge',
+      rechargeCta: 'Recharger',
     },
     shapeHeroCta: {
       tagline: 'Marketplace d’abonnements digitaux',
@@ -1008,6 +1074,21 @@ export const dictionaries: Record<Locale, Dictionary> = {
       video: { name: 'Video Editing', desc: 'Cloud video editors, templates, and motion tools', badge: '4K & Motion' },
       productivity: { name: 'Productivity & Collaboration', desc: 'Team task managers and connected workspaces', badge: 'Workspace & Docs' },
       developer: { name: 'Developer Tools', desc: 'Cloud environments, IDEs, and code utilities', badge: 'IDE & Code' },
+      gaming: { name: 'Game Top-Up & Diamonds', desc: 'Instant Free Fire, PUBG UC, Valorant VP & MLBB recharge via Player ID', badge: 'Gaming Top-Up' },
+    },
+    gameRechargeSection: {
+      badge: 'New on Tooly.tn • Game Top-Up',
+      titlePart1: 'Instant Game Diamonds & Credits',
+      titleHighlight: 'Direct via Player ID in TND',
+      subtitle: 'Pick your favorite title and denomination (Free Fire, Mobile Legends, PUBG UC, Valorant VP, eFootball) and top up directly using your Player ID—zero password required.',
+      instantIdBadge: 'Direct via Player ID',
+      noPasswordBadge: '100% Password-Free',
+      tndBadge: 'Local TND Payment (D17 • Flouci • Wire)',
+      selectPackLabel: 'Select top-up denomination:',
+      startingFrom: 'Starting at',
+      rechargeNowCta: 'Top Up Now',
+      viewAllGamesCta: 'Browse All Games & Packs',
+      playerIdDirectLabel: 'Direct Player Account Top-Up',
     },
     curated: {
       title: 'Featured Subscription Plans',
@@ -1088,6 +1169,13 @@ export const dictionaries: Record<Locale, Dictionary> = {
       oneMonth: '1 month',
       threeMonths: '3 months',
       oneYear: '1 year',
+      tabSubscriptions: 'Digital Subscriptions',
+      tabGameTopups: 'Game Top-Up',
+      tabSubscriptionsSub: 'AI, Design, Video Editing & Dev Tools',
+      tabGameTopupsSub: 'Free Fire • PUBG • MLBB • Valorant • eFootball',
+      allPacks: 'All Denominations',
+      gameFoundCount: 'games available for top-up',
+      rechargeCta: 'Top Up Now',
     },
     shapeHeroCta: {
       tagline: 'Digital Subscriptions Marketplace',

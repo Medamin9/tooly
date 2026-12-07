@@ -7,6 +7,7 @@ export interface OrderItemResponseDto {
   unitPrice: number;
   productTitle: string;
   planDuration: string;
+  playerAccount?: string | null;
 }
 
 export interface FulfillmentResponseDto {

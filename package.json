@@ -19,6 +19,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "seed": "npx ts-node apps/api/prisma/seed.ts",
+    "seed:games": "npx ts-node apps/api/prisma/seed-games.ts",
     "prisma:seed": "npx ts-node apps/api/prisma/seed.ts",
     "pm2:start": "pm2 start ecosystem.config.js",
     "pm2:reload": "pm2 reload ecosystem.config.js --update-env",

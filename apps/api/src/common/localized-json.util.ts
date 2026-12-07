@@ -9,6 +9,33 @@ export interface LocalizedStringList {
   en: string[];
 }
 
+export interface LocalizedTextMap {
+  ar: string;
+  fr: string;
+  en: string;
+}
+
+export function normalizeLocalizedText(
+  value: unknown,
+  fallback?: LocalizedTextMap,
+): LocalizedTextMap | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return fallback ?? null;
+  }
+  const rec = value as Record<string, unknown>;
+  const ar = typeof rec.ar === 'string' ? rec.ar.trim() : '';
+  const fr = typeof rec.fr === 'string' ? rec.fr.trim() : '';
+  const en = typeof rec.en === 'string' ? rec.en.trim() : '';
+  if (!ar && !fr && !en) {
+    return fallback ?? null;
+  }
+  return {
+    ar: ar || fr || en,
+    fr: fr || en || ar,
+    en: en || fr || ar,
+  };
+}
+
 export function cleanStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return [];

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="vpBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17191F"/>
+      <stop offset="100%" stop-color="#2D0F16"/>
+    </linearGradient>
+    <linearGradient id="vpMark" x1="25" y1="25" x2="95" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF4655"/>
+      <stop offset="100%" stop-color="#C91F2D"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#vpBg)"/>
+  <rect x="3" y="3" width="114" height="114" rx="25" stroke="#F52F3D" stroke-opacity="0.5" stroke-width="2"/>
+  <path d="M28 32L58 72H41L28 55V32Z" fill="url(#vpMark)"/>
+  <path d="M92 32L66 67H82L92 54V32Z" fill="#FAF9F6"/>
+  <circle cx="60" cy="82" r="5" fill="#F52F3D"/>
+  <text x="60" y="110" text-anchor="middle" fill="#FECDD3" font-family="system-ui, sans-serif" font-weight="800" font-size="11" letter-spacing="1.5">VALORANT VP</text>
+</svg>

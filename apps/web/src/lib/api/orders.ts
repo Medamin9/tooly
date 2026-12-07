@@ -10,6 +10,7 @@ export interface CreateOrderPayload {
   items: Array<{
     planVariantId: string;
     quantity: number;
+    playerAccount?: string;
   }>;
 }
 

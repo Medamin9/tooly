@@ -9,6 +9,7 @@ import {
   Workflow,
   Code2,
   Layers,
+  Gamepad2,
 } from 'lucide-react';
 import { Dictionary } from '@/lib/i18n/dictionaries';
 import { useTheme } from '@/components/theme/ThemeProvider';
@@ -31,7 +32,7 @@ export interface CategoryCardSwapProps {
   categories?: HomeCategoryCardData[];
 }
 
-type KnownCategorySlug = 'ai' | 'design' | 'video' | 'productivity' | 'developer';
+type KnownCategorySlug = 'ai' | 'design' | 'video' | 'productivity' | 'developer' | 'gaming';
 
 const KNOWN_CATEGORY_SLUGS: readonly KnownCategorySlug[] = [
   'ai',
@@ -39,6 +40,7 @@ const KNOWN_CATEGORY_SLUGS: readonly KnownCategorySlug[] = [
   'video',
   'productivity',
   'developer',
+  'gaming',
 ];
 
 const CATEGORY_ICON_MAP: Record<string, React.ReactNode> = {
@@ -47,6 +49,7 @@ const CATEGORY_ICON_MAP: Record<string, React.ReactNode> = {
   video: <Video className="w-4 h-4 text-rose-600" />,
   productivity: <Workflow className="w-4 h-4 text-emerald-600" />,
   developer: <Code2 className="w-4 h-4 text-indigo-600" />,
+  gaming: <Gamepad2 className="w-4 h-4 text-tooly-red" />,
 };
 
 export function CategoryCardSwap({
@@ -91,7 +94,10 @@ export function CategoryCardSwap({
       badge: knownMeta?.badge || formatFallbackBadge(cat.productsCount),
       image: cat.resolvedImage || resolveCategoryImagePath(cat.imageUrl, cat.slug),
       icon: CATEGORY_ICON_MAP[cat.slug] || <Layers className="w-4 h-4 text-tooly-red" />,
-      href: `/${locale}/catalog?category=${cat.slug}`,
+      href:
+        cat.slug === 'gaming'
+          ? `/${locale}/catalog?tab=games`
+          : `/${locale}/catalog?category=${cat.slug}`,
     };
   });
 

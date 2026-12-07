@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Check, ShieldCheck, Clock, Layers } from 'lucide-react';
+import { Check, ShieldCheck, Clock, Layers, Gamepad2 } from 'lucide-react';
 import { Locale } from '@tooly/contracts';
 import type { DemoPlan } from '@/lib/catalog/data';
 import type { StorefrontPlan } from '@/lib/catalog/mappers';
@@ -22,9 +22,10 @@ const CATEGORY_HOLO_CONFIG: Record<
   video: { preset: 'shards', foilColor: '#f97316' },
   developer: { preset: 'bursts', foilColor: '#3b82f6' },
   productivity: { preset: 'gold', foilColor: '#eab308' },
+  gaming: { preset: 'shards', foilColor: '#f52f3d' },
 };
 
-type DictCategoryKey = 'ai' | 'design' | 'video' | 'productivity' | 'developer';
+type DictCategoryKey = 'ai' | 'design' | 'video' | 'productivity' | 'developer' | 'gaming';
 
 export function PlanCard({
   plan,
@@ -55,6 +56,11 @@ export function PlanCard({
   const isAvailable = storefrontPlan.isAvailable ?? true;
   const variantCount = storefrontPlan.variants?.length ?? 1;
   const resolvedIconUrl = storefrontPlan.resolvedIconUrl;
+  const isGameTopup =
+    storefrontPlan.productType === 'GAME_TOPUP' || plan.category === 'gaming';
+  const primaryActionLabel = isGameTopup
+    ? dict.catalogPage.rechargeCta
+    : dict.common.requestPlan;
   const variantFeatures =
     storefrontPlan.variants?.[0]?.features ?? plan.features[locale] ?? [];
 
@@ -81,9 +87,10 @@ export function PlanCard({
               <Badge
                 variant="accent"
                 size="sm"
-                className="uppercase tracking-wider text-[9px] sm:text-[11px] px-1.5 py-0.5 truncate max-w-[65%]"
+                className="uppercase tracking-wider text-[9px] sm:text-[11px] px-1.5 py-0.5 truncate max-w-[65%] inline-flex items-center gap-1"
               >
-                {categoryLabel}
+                {isGameTopup && <Gamepad2 className="w-3 h-3 shrink-0" />}
+                <span className="truncate">{categoryLabel}</span>
               </Badge>
               {isDemo ? (
                 <Badge variant="demo" size="sm" className="text-[9px] sm:text-[11px] px-1.5 py-0.5 shrink-0">
@@ -181,7 +188,7 @@ export function PlanCard({
               className="flex-1 text-[10px] sm:text-xs py-1 px-1.5 sm:py-2 sm:px-3 gap-1"
             >
               <CtaArrow className="w-3 h-3 shrink-0" />
-              <span className="truncate">{dict.common.requestPlan}</span>
+              <span className="truncate">{primaryActionLabel}</span>
             </Button>
           </div>
         </div>
@@ -191,7 +198,7 @@ export function PlanCard({
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={`${dict.common.requestPlan} — ${plan.name}`}
+        title={`${primaryActionLabel} — ${plan.name}`}
         description={`${dict.productDetail.termsTitle} (${plan.durationLabel[locale]})`}
       >
         <div className="space-y-4 text-start text-sm">
@@ -231,7 +238,7 @@ export function PlanCard({
               href={`/${locale}/checkout?plan=${plan.slug}&variant=${plan.id}`}
               className="inline-flex items-center justify-center font-semibold rounded-control transition-all duration-200 bg-tooly-red text-surface hover:bg-tooly-red-dark text-xs px-4 py-2"
             >
-              {dict.common.requestPlan}
+              {primaryActionLabel}
             </Link>
           </div>
         </div>

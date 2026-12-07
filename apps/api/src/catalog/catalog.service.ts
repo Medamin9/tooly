@@ -6,8 +6,8 @@ import {
   ProductResponseDto,
   PlanVariantResponseDto,
 } from './dto/product-response.dto';
-import { CatalogOptionKind, Prisma } from '@prisma/client';
-import { resolveLocalizedList } from '../common/localized-json.util';
+import { CatalogOptionKind, Prisma, ProductType } from '@prisma/client';
+import { normalizeLocalizedText, resolveLocalizedList } from '../common/localized-json.util';
 import {
   buildDefaultDeliveryMap,
   buildDefaultDurationMap,
@@ -122,6 +122,7 @@ export class CatalogService {
     const {
       locale = 'ar',
       category,
+      productType,
       search,
       duration,
       sort = SortOption.SORT_ORDER,
@@ -138,6 +139,10 @@ export class CatalogService {
 
     if (category) {
       where.category = { slug: category };
+    }
+
+    if (productType) {
+      where.productType = productType as ProductType;
     }
 
     if (duration) {
@@ -225,6 +230,7 @@ export class CatalogService {
       return {
         id: product.id,
         slug: product.slug,
+        productType: product.productType || 'SUBSCRIPTION',
         name: trans?.name || product.slug,
         tagline: trans?.tagline || null,
         description: trans?.description || null,
@@ -236,6 +242,9 @@ export class CatalogService {
           optionMaps.deliveryMap,
           product.deliveryMethod,
         ),
+        requiresPlayerId: Boolean(product.requiresPlayerId),
+        playerIdLabel: normalizeLocalizedText(product.playerIdLabel),
+        playerIdPlaceholder: product.playerIdPlaceholder || null,
         isPublished: product.isPublished,
         isDemo: product.isDemo,
         iconUrl: product.iconUrl,
@@ -313,6 +322,7 @@ export class CatalogService {
     return {
       id: product.id,
       slug: product.slug,
+      productType: product.productType || 'SUBSCRIPTION',
       name: productTrans?.name || product.slug,
       tagline: productTrans?.tagline || null,
       description: productTrans?.description || null,
@@ -324,6 +334,9 @@ export class CatalogService {
         optionMaps.deliveryMap,
         product.deliveryMethod,
       ),
+      requiresPlayerId: Boolean(product.requiresPlayerId),
+      playerIdLabel: normalizeLocalizedText(product.playerIdLabel),
+      playerIdPlaceholder: product.playerIdPlaceholder || null,
       isPublished: product.isPublished,
       isDemo: product.isDemo,
       iconUrl: product.iconUrl,

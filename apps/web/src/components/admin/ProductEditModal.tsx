@@ -4,8 +4,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
+  Gamepad2,
   Image as ImageIcon,
   Languages,
+  Layers,
   Plus,
   RefreshCw,
   SlidersHorizontal,
@@ -16,6 +18,7 @@ import {
 import {
   AdminCatalogOptionKind,
   AdminProductItem,
+  AdminProductType,
   autoTranslateAdminBatch,
   autoTranslateAdminPack,
   autoTranslateAdminProduct,
@@ -56,9 +59,13 @@ interface VariantDraft {
 
 interface ProductFormState {
   slug: string;
+  productType: AdminProductType;
   categorySlug: string;
   provider: string;
   deliveryMethod: string;
+  requiresPlayerId: boolean;
+  playerIdLabel: Record<EditLocale, string>;
+  playerIdPlaceholder: string;
   sortOrder: number;
   isPublished: boolean;
   isDemo: boolean;
@@ -95,6 +102,10 @@ const DEFAULT_DELIVERY_CHOICES: OptionSelectChoice[] = [
     code: 'VOUCHER_CODE',
     label: 'تسليم كود تفعيل فوري عبر البريد (VOUCHER_CODE)',
   },
+  {
+    code: 'DIRECT_PLAYER_ID',
+    label: 'شحن مباشر وفوري عبر معرف اللاعب (DIRECT_PLAYER_ID)',
+  },
 ];
 
 const DEFAULT_DURATION_CHOICES: OptionSelectChoice[] = [
@@ -121,9 +132,17 @@ function linesToArray(text: string): string[] {
 function buildInitialForm(product: AdminProductItem): ProductFormState {
   return {
     slug: product.slug || '',
+    productType: product.productType === 'GAME_TOPUP' ? 'GAME_TOPUP' : 'SUBSCRIPTION',
     categorySlug: product.categorySlug || product.category?.slug || 'ai',
     provider: product.provider || '',
     deliveryMethod: product.deliveryMethod || 'OFFLINE_TRANSFER',
+    requiresPlayerId: Boolean(product.requiresPlayerId),
+    playerIdLabel: {
+      ar: product.playerIdLabel?.ar || '',
+      fr: product.playerIdLabel?.fr || '',
+      en: product.playerIdLabel?.en || '',
+    },
+    playerIdPlaceholder: product.playerIdPlaceholder || '',
     sortOrder: Number(product.sortOrder ?? 0),
     isPublished: Boolean(product.isPublished),
     isDemo: Boolean(product.isDemo),
@@ -591,9 +610,23 @@ export function ProductEditModal({
     try {
       await updateAdminProduct(product.id, {
         slug: form.slug.toLowerCase().trim(),
+        productType: form.productType,
         categorySlug: form.categorySlug,
         provider: form.provider.trim(),
         deliveryMethod: form.deliveryMethod,
+        requiresPlayerId: form.productType === 'GAME_TOPUP' ? form.requiresPlayerId : false,
+        playerIdLabel:
+          form.productType === 'GAME_TOPUP'
+            ? {
+                ar: form.playerIdLabel.ar.trim(),
+                fr: form.playerIdLabel.fr.trim(),
+                en: form.playerIdLabel.en.trim(),
+              }
+            : null,
+        playerIdPlaceholder:
+          form.productType === 'GAME_TOPUP'
+            ? form.playerIdPlaceholder.trim() || null
+            : null,
         sortOrder: Number(form.sortOrder),
         isPublished: form.isPublished,
         isDemo: form.isDemo,
@@ -704,9 +737,138 @@ export function ProductEditModal({
 
         {/* Section 1: Core Info & Icon */}
         <section className="p-4 rounded-card bg-paper/60 border border-line space-y-4">
-          <h3 className="text-sm font-bold text-ink border-b border-line pb-2">
-            1. الإعدادات الأساسية والهوية البصرية
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+            <h3 className="text-sm font-bold text-ink">
+              1. الإعدادات الأساسية ونوع المنتج
+            </h3>
+            <div className="inline-flex rounded-control border border-line bg-surface p-0.5 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, productType: 'SUBSCRIPTION' })}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control transition-colors ${
+                  form.productType === 'SUBSCRIPTION'
+                    ? 'bg-ink text-surface'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>اشتراك رقمي (Subscription)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setForm({
+                    ...form,
+                    productType: 'GAME_TOPUP',
+                    categorySlug:
+                      categories.some((c) => c.slug === 'gaming') &&
+                      form.categorySlug === 'ai'
+                        ? 'gaming'
+                        : form.categorySlug,
+                  })
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control transition-colors ${
+                  form.productType === 'GAME_TOPUP'
+                    ? 'bg-tooly-red text-surface'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                <Gamepad2 className="w-3.5 h-3.5" />
+                <span>شحن ألعاب / جواهر (Game Top-Up)</span>
+              </button>
+            </div>
+          </div>
+
+          {form.productType === 'GAME_TOPUP' && (
+            <div className="p-3.5 rounded-control bg-amber-50/70 border border-amber-200/90 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-950">
+                  <Gamepad2 className="w-4 h-4 text-tooly-red" />
+                  <span>إعدادات معرف اللاعب (Player ID / Riot ID / Zone ID)</span>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-amber-950 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.requiresPlayerId}
+                    onChange={(e) =>
+                      setForm({ ...form, requiresPlayerId: e.target.checked })
+                    }
+                    className="rounded border-amber-300 text-tooly-red focus:ring-tooly-red"
+                  />
+                  <span>إلزام العميل بإدخال معرف اللاعب عند الدفع</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-amber-950 mb-1">
+                    عنوان الحقل (عربي)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.playerIdLabel.ar}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        playerIdLabel: { ...form.playerIdLabel, ar: e.target.value },
+                      })
+                    }
+                    placeholder="معرف اللاعب (Player ID)"
+                    className="w-full px-2.5 py-1.5 bg-surface text-ink text-xs rounded-control border border-amber-200"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-amber-950 mb-1">
+                    عنوان الحقل (فرنسي)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.playerIdLabel.fr}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        playerIdLabel: { ...form.playerIdLabel, fr: e.target.value },
+                      })
+                    }
+                    placeholder="ID Joueur (Player ID)"
+                    className="w-full px-2.5 py-1.5 bg-surface text-ink text-xs rounded-control border border-amber-200"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-amber-950 mb-1">
+                    عنوان الحقل (إنجليزي)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.playerIdLabel.en}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        playerIdLabel: { ...form.playerIdLabel, en: e.target.value },
+                      })
+                    }
+                    placeholder="Player ID"
+                    className="w-full px-2.5 py-1.5 bg-surface text-ink text-xs rounded-control border border-amber-200"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-amber-950 mb-1">
+                    مثال توضيحي (Placeholder)
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={form.playerIdPlaceholder}
+                    onChange={(e) =>
+                      setForm({ ...form, playerIdPlaceholder: e.target.value })
+                    }
+                    placeholder="1984726510"
+                    className="w-full px-2.5 py-1.5 bg-surface text-ink text-xs font-mono rounded-control border border-amber-200"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
