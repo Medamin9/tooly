@@ -32,11 +32,13 @@ export function PlanCard({
   locale,
   preset,
   foilColor,
+  showVariantInTitle = false,
 }: {
   plan: DemoPlan | StorefrontPlan;
   locale: Locale;
   preset?: HoloPreset;
   foilColor?: string;
+  showVariantInTitle?: boolean;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const dict = dictionaries[locale];
@@ -116,7 +118,11 @@ export function PlanCard({
                 <h3 className="text-sm sm:text-lg md:text-xl font-bold text-ink group-hover:text-tooly-red transition-colors truncate">
                   {plan.name}
                 </h3>
-                <p className="text-[10px] sm:text-xs text-muted font-medium truncate">{plan.provider}</p>
+                <p className="text-[10px] sm:text-xs text-muted font-medium truncate">
+                  {showVariantInTitle
+                    ? `${plan.provider} • ${plan.durationLabel[locale]}`
+                    : plan.provider}
+                </p>
               </div>
               {resolvedIconUrl && (
                 <div className="w-8 h-8 sm:w-11 sm:h-11 md:w-14 md:h-14 flex items-center justify-center shrink-0">
@@ -175,7 +181,14 @@ export function PlanCard({
 
           {/* Action Button Row */}
           <div className="pt-2.5 sm:pt-4 border-t border-line flex flex-col sm:flex-row gap-1.5 sm:gap-2 relative z-10">
-            <Link href={`/${locale}/product/${plan.slug}`} className="flex-1">
+            <Link
+              href={
+                showVariantInTitle
+                  ? `/${locale}/product/${plan.slug}?variant=${encodeURIComponent(plan.id)}`
+                  : `/${locale}/product/${plan.slug}`
+              }
+              className="flex-1"
+            >
               <Button variant="outline" size="sm" className="w-full text-[10px] sm:text-xs py-1 px-1.5 sm:py-2 sm:px-3">
                 <span className="truncate">{dict.common.viewDetails}</span>
               </Button>

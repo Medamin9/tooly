@@ -41,6 +41,7 @@ export function CatalogClient({
       ? 'all'
       : initialCategory,
   );
+  const [selectedGameSlug, setSelectedGameSlug] = useState<string>('all');
   const [selectedDuration, setSelectedDuration] = useState<string>('all');
 
   useEffect(() => {
@@ -49,10 +50,12 @@ export function CatalogClient({
     if (tabParam === 'games' || tabParam === 'GAME_TOPUP' || catParam === 'gaming') {
       setActiveTab('GAME_TOPUP');
       setSelectedCategory('all');
+      setSelectedGameSlug('all');
       setSelectedDuration('all');
     } else if (tabParam === 'subscriptions' || tabParam === 'SUBSCRIPTION') {
       setActiveTab('SUBSCRIPTION');
       setSelectedCategory(catParam === 'gaming' ? 'all' : catParam);
+      setSelectedGameSlug('all');
     }
   }, [searchParams]);
 
@@ -73,19 +76,30 @@ export function CatalogClient({
     [plans, activeTab],
   );
 
+  // Expand into separate per-variant cards with their own price whenever a specific
+  // category, duration/pack, or quick-filter game is selected.
+  const isVariantExpandedMode =
+    (activeTab === 'SUBSCRIPTION' && selectedCategory !== 'all') ||
+    (activeTab === 'GAME_TOPUP' && selectedGameSlug !== 'all') ||
+    selectedDuration !== 'all';
+
   const filteredPlans = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return tabPlans.filter((plan) => {
+
+    const matchingProducts = tabPlans.filter((plan) => {
       const matchesSearch =
         query === '' ||
         plan.name.toLowerCase().includes(query) ||
         plan.provider.toLowerCase().includes(query) ||
-        plan.tagline[locale].toLowerCase().includes(query);
+        plan.tagline[locale].toLowerCase().includes(query) ||
+        plan.variants.some((v) =>
+          v.durationLabel[locale].toLowerCase().includes(query),
+        );
 
       const matchesCategory =
-        activeTab === 'GAME_TOPUP' ||
-        selectedCategory === 'all' ||
-        plan.category === selectedCategory;
+        activeTab === 'GAME_TOPUP'
+          ? selectedGameSlug === 'all' || plan.slug === selectedGameSlug
+          : selectedCategory === 'all' || plan.category === selectedCategory;
 
       const matchesDuration =
         selectedDuration === 'all' ||
@@ -94,7 +108,78 @@ export function CatalogClient({
 
       return matchesSearch && matchesCategory && matchesDuration;
     });
-  }, [tabPlans, activeTab, searchQuery, selectedCategory, selectedDuration, locale]);
+
+    if (!isVariantExpandedMode) {
+      return matchingProducts;
+    }
+
+    // Flatten each matching product into distinct cards for every available plan variant
+    const expandedCards: Array<StorefrontPlan & { cardKey?: string }> = [];
+
+    for (const plan of matchingProducts) {
+      const candidateVariants =
+        plan.variants && plan.variants.length > 0
+          ? plan.variants.filter((v) => {
+              if (!v.isAvailable && plan.variants.some((av) => av.isAvailable)) {
+                return false;
+              }
+              if (selectedDuration !== 'all' && v.duration !== selectedDuration) {
+                return false;
+              }
+              return true;
+            })
+          : [];
+
+      if (candidateVariants.length === 0) {
+        expandedCards.push({
+          ...plan,
+          cardKey: `${plan.productId || plan.slug}-primary`,
+        });
+        continue;
+      }
+
+      for (const variant of candidateVariants) {
+        const variantFeatures =
+          variant.features && variant.features.length > 0
+            ? { ar: variant.features, fr: variant.features, en: variant.features }
+            : plan.features;
+        const variantRestrictions =
+          variant.restrictions && variant.restrictions.length > 0
+            ? {
+                ar: variant.restrictions,
+                fr: variant.restrictions,
+                en: variant.restrictions,
+              }
+            : plan.restrictions;
+
+        expandedCards.push({
+          ...plan,
+          id: variant.id,
+          cardKey: `${plan.productId || plan.slug}-${variant.id}`,
+          duration: variant.duration,
+          durationLabel: variant.durationLabel,
+          priceTND: variant.priceTND,
+          isAvailable: variant.isAvailable,
+          isDemo: variant.isDemo,
+          features: variantFeatures,
+          restrictions: variantRestrictions,
+          // Scoped to this single variant so each card displays its own exact plan & price
+          variants: [variant],
+        });
+      }
+    }
+
+    return expandedCards;
+  }, [
+    tabPlans,
+    activeTab,
+    searchQuery,
+    selectedCategory,
+    selectedGameSlug,
+    selectedDuration,
+    isVariantExpandedMode,
+    locale,
+  ]);
 
   const categoryOptions = useMemo(() => {
     const filteredCats = apiCategories.filter((cat) =>
@@ -153,6 +238,7 @@ export function CatalogClient({
   const handleSwitchTab = (nextTab: ProductType) => {
     setActiveTab(nextTab);
     setSelectedCategory('all');
+    setSelectedGameSlug('all');
     setSelectedDuration('all');
     setSearchQuery('');
   };
@@ -160,6 +246,7 @@ export function CatalogClient({
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('all');
+    setSelectedGameSlug('all');
     setSelectedDuration('all');
   };
 
@@ -388,9 +475,9 @@ export function CatalogClient({
             </span>
             <button
               type="button"
-              onClick={() => setSearchQuery('')}
+              onClick={() => setSelectedGameSlug('all')}
               className={`px-3 py-1 rounded-full border transition-colors shrink-0 ${
-                searchQuery === ''
+                selectedGameSlug === 'all'
                   ? 'bg-tooly-red text-surface border-tooly-red font-semibold'
                   : 'bg-paper text-muted border-line hover:text-ink'
               }`}
@@ -402,15 +489,12 @@ export function CatalogClient({
                 key={game.slug}
                 type="button"
                 onClick={() =>
-                  setSearchQuery((prev) =>
-                    prev.toLowerCase() === game.provider.toLowerCase() ||
-                    prev.toLowerCase() === game.name.toLowerCase()
-                      ? ''
-                      : game.name,
+                  setSelectedGameSlug((prev) =>
+                    prev === game.slug ? 'all' : game.slug,
                   )
                 }
                 className={`px-3 py-1 rounded-full border transition-colors shrink-0 ${
-                  searchQuery.toLowerCase() === game.name.toLowerCase()
+                  selectedGameSlug === game.slug
                     ? 'bg-ink text-surface border-ink font-semibold'
                     : 'bg-paper text-muted border-line hover:text-ink'
                 }`}
@@ -427,11 +511,14 @@ export function CatalogClient({
         <span>
           {dict.catalogPage.showing}{' '}
           <strong className="text-ink">{filteredPlans.length}</strong>{' '}
-          {activeTab === 'GAME_TOPUP'
+          {activeTab === 'GAME_TOPUP' && !isVariantExpandedMode
             ? dict.catalogPage.gameFoundCount
             : dict.catalogPage.foundCount}
         </span>
-        {(searchQuery || selectedCategory !== 'all' || selectedDuration !== 'all') && (
+        {(searchQuery ||
+          selectedCategory !== 'all' ||
+          selectedGameSlug !== 'all' ||
+          selectedDuration !== 'all') && (
           <button
             type="button"
             onClick={resetFilters}
@@ -446,7 +533,12 @@ export function CatalogClient({
       {filteredPlans.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 items-stretch">
           {filteredPlans.map((plan) => (
-            <PlanCard key={plan.productId || plan.id} plan={plan} locale={locale} />
+            <PlanCard
+              key={(plan as StorefrontPlan & { cardKey?: string }).cardKey || `${plan.productId || plan.slug}-${plan.id}`}
+              plan={plan}
+              locale={locale}
+              showVariantInTitle={isVariantExpandedMode}
+            />
           ))}
         </div>
       ) : (

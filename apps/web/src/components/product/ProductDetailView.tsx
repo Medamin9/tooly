@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { trackMetaEvent } from '@/components/analytics/MetaPixel';
 import {
   Check,
@@ -48,13 +49,30 @@ export function ProductDetailView({
   locale: Locale;
   dict: Dictionary;
 }) {
+  const searchParams = useSearchParams();
+  const requestedVariantId = searchParams.get('variant');
+
   const defaultVariant = useMemo(
-    () => plan.variants.find((v) => v.isAvailable) || plan.variants[0],
-    [plan.variants],
+    () =>
+      (requestedVariantId
+        ? plan.variants.find((v) => v.id === requestedVariantId)
+        : undefined) ||
+      plan.variants.find((v) => v.isAvailable) ||
+      plan.variants[0],
+    [plan.variants, requestedVariantId],
   );
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     defaultVariant?.id || plan.id,
   );
+
+  useEffect(() => {
+    if (
+      requestedVariantId &&
+      plan.variants.some((v) => v.id === requestedVariantId)
+    ) {
+      setSelectedVariantId(requestedVariantId);
+    }
+  }, [requestedVariantId, plan.variants]);
 
   const activeVariant = useMemo(
     () => plan.variants.find((v) => v.id === selectedVariantId) || defaultVariant,

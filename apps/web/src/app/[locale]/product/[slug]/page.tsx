@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { Locale, SUPPORTED_LOCALES } from '@tooly/contracts';
 import { dictionaries } from '@/lib/i18n/dictionaries';
@@ -6,6 +6,7 @@ import { DEMO_PLANS } from '@/lib/catalog/data';
 import { fetchCatalogProducts, fetchProductBySlug } from '@/lib/api/catalog';
 import { mapApiProductToStorefrontPlan } from '@/lib/catalog/mappers';
 import { ProductDetailView } from '@/components/product/ProductDetailView';
+import { PageLoader } from '@/components/ui/PageLoader';
 
 export const dynamicParams = true;
 
@@ -46,5 +47,9 @@ export default async function ProductDetailPage({
 
   const plan = mapApiProductToStorefrontPlan(apiProduct, typedLocale);
 
-  return <ProductDetailView plan={plan} locale={typedLocale} dict={dict} />;
+  return (
+    <Suspense fallback={<PageLoader fullscreen={true} />}>
+      <ProductDetailView plan={plan} locale={typedLocale} dict={dict} />
+    </Suspense>
+  );
 }
