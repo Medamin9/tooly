@@ -104,6 +104,31 @@
   opacity: var(--hc-opacity, 0.6);
 }
 
+/* Lightweight zero-WebGL holographic sheen for overlay cards (supports unlimited cards per page) */
+.holo-card__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--hc-radius);
+  z-index: 2;
+  opacity: var(--hc-sheen-opacity, 0);
+  transition: opacity 0.28s ease;
+  background:
+    radial-gradient(
+      circle at var(--hc-mx, 50%) var(--hc-my, 50%),
+      color-mix(in srgb, var(--hc-foil, #f52f3d) 24%, rgba(255, 255, 255, 0.45)) 0%,
+      color-mix(in srgb, var(--hc-foil, #f52f3d) 10%, transparent) 38%,
+      transparent 72%
+    );
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-card__sheen {
+    display: none;
+  }
+}
+
 .holo-card__content {
   position: relative;
   z-index: 1;

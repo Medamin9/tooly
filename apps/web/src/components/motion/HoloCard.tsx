@@ -363,6 +363,7 @@ export interface HoloCardProps {
   shadow?: boolean;
   overlay?: boolean;
   opacity?: number;
+  useWebGL?: boolean;
   className?: string;
   style?: React.CSSProperties;
   children?: React.ReactNode;
@@ -387,6 +388,7 @@ export function HoloCard({
   shadow = true,
   overlay,
   opacity,
+  useWebGL,
   className = '',
   style,
   children,
@@ -394,6 +396,7 @@ export function HoloCard({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const rotorRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLSpanElement | null>(null);
+  const sheenRef = useRef<HTMLSpanElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const settingsRef = useRef<{
     preset: number;
@@ -420,6 +423,9 @@ export function HoloCard({
   const [flipped, setFlipped] = useState(false);
   const flippable = Boolean(backImage);
   const isOverlayMode = overlay ?? !image;
+  // Overlay UI cards (catalog grids, game packs) default to zero-WebGL CSS sheen so
+  // rendering 40+ cards never exhausts the browser's 8-16 WebGL context limit.
+  const enableWebGL = useWebGL ?? !isOverlayMode;
 
   settingsRef.current = {
     preset: Math.max(0, HOLO_PRESETS.indexOf(preset)),
@@ -448,21 +454,33 @@ export function HoloCard({
   useEffect(() => {
     const root = rootRef.current;
     const rotor = rotorRef.current;
-    const canvas = canvasRef.current;
-    if (!root || !rotor || !canvas) return undefined;
+    const canvas = enableWebGL ? canvasRef.current : null;
+    if (!root || !rotor) return undefined;
 
     const reduce =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const gl = canvas.getContext('webgl2', {
-      alpha: true,
-      premultipliedAlpha: true,
-      antialias: false,
-    });
+    const gl = canvas
+      ? canvas.getContext('webgl2', {
+          alpha: true,
+          premultipliedAlpha: true,
+          antialias: false,
+        })
+      : null;
     let program: WebGLProgram | null = null;
     let texture: WebGLTexture | null = null;
     let buffer: WebGLBuffer | null = null;
     const uniforms: Record<string, WebGLUniformLocation | null> = {};
     let textureReady = false;
+    let contextLost = false;
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      setReady(false);
+    };
+    if (canvas) {
+      canvas.addEventListener('webglcontextlost', onContextLost, false);
+    }
 
     if (gl) {
       const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
@@ -554,7 +572,7 @@ export function HoloCard({
     let calm = 0;
 
     const draw = () => {
-      if (!gl || !program) return;
+      if (!canvas || !gl || !program || contextLost) return;
       const s = settingsRef.current;
       if (!s) return;
       const w = canvas.width;
@@ -694,6 +712,14 @@ export function HoloCard({
       if (shadowRef.current) {
         shadowRef.current.style.transform = `translate(${-state.tiltY * 0.7}px, ${state.tiltX * 0.7}px) scale(${0.9 + (state.lift - 1) * 1.5})`;
       }
+      if (sheenRef.current) {
+        sheenRef.current.style.setProperty('--hc-mx', `${(state.lightX * 100).toFixed(1)}%`);
+        sheenRef.current.style.setProperty('--hc-my', `${(state.lightY * 100).toFixed(1)}%`);
+        const activeOpacity = pointer.inside
+          ? Math.min(0.85, (s.intensity + s.glare) * 0.9)
+          : 0;
+        sheenRef.current.style.setProperty('--hc-sheen-opacity', `${activeOpacity}`);
+      }
       if (Math.cos(((state.tiltY + state.turn) * Math.PI) / 180) > -0.05) draw();
       const motion =
         Math.abs(state.tiltVX) +
@@ -717,6 +743,10 @@ export function HoloCard({
     wakeRef.current = wake;
 
     const resize = () => {
+      if (!canvas) {
+        wake();
+        return;
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -772,8 +802,10 @@ export function HoloCard({
     };
     loadRef.current(image);
 
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(canvas);
+    const resizeObserver = canvas ? new ResizeObserver(resize) : null;
+    if (resizeObserver && canvas) {
+      resizeObserver.observe(canvas);
+    }
     const visibility = new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
       if (visible) wake();
@@ -786,15 +818,19 @@ export function HoloCard({
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       loadRef.current = null;
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
       visibility.disconnect();
+      if (canvas) {
+        canvas.removeEventListener('webglcontextlost', onContextLost);
+      }
       if (gl) {
-        gl.deleteTexture(texture);
-        gl.deleteBuffer(buffer);
-        gl.deleteProgram(program);
+        if (texture) gl.deleteTexture(texture);
+        if (buffer) gl.deleteBuffer(buffer);
+        if (program) gl.deleteProgram(program);
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
       }
     };
-  }, []);
+  }, [enableWebGL]);
 
   const track = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'touch' && e.type === 'pointermove' && !e.buttons) {
@@ -848,6 +884,7 @@ export function HoloCard({
           '--hc-ratio': ratio,
           '--hc-radius': `${radius}px`,
           '--hc-opacity': opacity ?? (isOverlayMode ? 0.45 : 1),
+          '--hc-foil': foilColor,
           ...style,
         } as React.CSSProperties
       }
@@ -858,7 +895,11 @@ export function HoloCard({
       <div ref={rotorRef} className="holo-card__rotor">
         <div className="holo-card__face holo-card__face--front">
           {image ? <img src={image} alt="" draggable={false} /> : null}
-          <canvas ref={canvasRef} aria-hidden="true" />
+          {enableWebGL ? (
+            <canvas ref={canvasRef} aria-hidden="true" />
+          ) : (
+            <span ref={sheenRef} className="holo-card__sheen" aria-hidden="true" />
+          )}
           {children ? <div className="holo-card__content">{children}</div> : null}
         </div>
         {flippable ? (
