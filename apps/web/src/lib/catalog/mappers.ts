@@ -104,6 +104,24 @@ export function getDurationLabels(duration: string): Record<Locale, string> {
   if (DURATION_LABELS[duration]) {
     return DURATION_LABELS[duration];
   }
+  const mlbbMatch = duration.match(/^(\d+)_mlbb$/i);
+  if (mlbbMatch) {
+    const qty = mlbbMatch[1];
+    return {
+      ar: `${qty} جوهرة MLBB`,
+      fr: `${qty} Diamants MLBB`,
+      en: `${qty} MLBB Diamonds`,
+    };
+  }
+  const diamondMatch = duration.match(/^(\d+)_diamonds$/i);
+  if (diamondMatch) {
+    const qty = diamondMatch[1];
+    return {
+      ar: `${qty} جوهرة`,
+      fr: `${qty} Diamants`,
+      en: `${qty} Diamonds`,
+    };
+  }
   const readable = duration.replace(/_/g, ' ');
   return { ar: readable, fr: readable, en: readable };
 }
