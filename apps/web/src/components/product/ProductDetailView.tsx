@@ -512,7 +512,7 @@ export function ProductDetailView({
           </section>
         </div>
 
-        {/* Right Column: Sticky Pricing & HoloCard 3D Interaction */}
+        {/* Right Column: Sticky Pricing Card */}
         <div className="lg:col-span-4">
           <ProductStickyPricingCard
             plan={plan}

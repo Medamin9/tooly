@@ -15,20 +15,7 @@ import { Locale } from '@tooly/contracts';
 import type { DemoPlan } from '@/lib/catalog/data';
 import type { StorefrontPlan, StorefrontVariant } from '@/lib/catalog/mappers';
 import { Dictionary } from '@/lib/i18n/dictionaries';
-import { HoloCard, HoloPreset } from '../motion/HoloCard';
 import { Button } from '../ui/Button';
-
-const CATEGORY_HOLO_CONFIG: Record<
-  string,
-  { preset: HoloPreset; foilColor: string }
-> = {
-  ai: { preset: 'cosmos', foilColor: '#f52f3d' },
-  design: { preset: 'rainbow', foilColor: '#ec4899' },
-  video: { preset: 'shards', foilColor: '#f97316' },
-  developer: { preset: 'bursts', foilColor: '#3b82f6' },
-  productivity: { preset: 'gold', foilColor: '#eab308' },
-  gaming: { preset: 'shards', foilColor: '#f52f3d' },
-};
 
 export function CopyRefButton({
   code,
@@ -92,10 +79,6 @@ export function ProductStickyPricingCard({
 }) {
   const storefrontPlan = plan as StorefrontPlan;
   const variants = storefrontPlan.variants ?? [];
-  const holoConfig = CATEGORY_HOLO_CONFIG[plan.category] ?? {
-    preset: 'bursts' as HoloPreset,
-    foilColor: '#f52f3d',
-  };
 
   const isGameTopup =
     storefrontPlan.productType === 'GAME_TOPUP' || plan.category === 'gaming';
@@ -106,20 +89,7 @@ export function ProductStickyPricingCard({
 
   return (
     <div className="sticky top-28">
-      <HoloCard
-        preset={holoConfig.preset}
-        foilColor={holoConfig.foilColor}
-        intensity={0.3}
-        scale={1.0}
-        edgeSparkle={0.3}
-        glare={0.1}
-        opacity={0.5}
-        radius={20}
-        tiltMax={10}
-        hoverScale={1.02}
-        className="w-full"
-      >
-        <div className="bg-surface rounded-card border border-line p-6 sm:p-7 shadow-lg space-y-6 relative group">
+      <div className="bg-surface rounded-card border border-line p-6 sm:p-7 shadow-lg space-y-6 relative">
           {/* Header & Guaranteed Price */}
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
@@ -185,7 +155,7 @@ export function ProductStickyPricingCard({
                       ? 'Choisir la durée'
                       : 'Choose duration'}
               </span>
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pe-1">
                 {variants.map((variant) => {
                   const selected = variant.id === checkoutVariantId;
                   return (
@@ -319,8 +289,7 @@ export function ProductStickyPricingCard({
               </span>
             </div>
           </div>
-        </div>
-      </HoloCard>
+      </div>
     </div>
   );
 }
